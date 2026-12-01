@@ -43,3 +43,6 @@ next-env.d.ts
 !.env.example
 .vercel
 .env*
+
+# product price sheets (kept local, not committed)
+*.xlsx
