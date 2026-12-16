@@ -564,7 +564,29 @@ export async function executePurchase(ctx: FlowCtx, p: { msisdn: string; bundleI
 
 export type OutletKind = "agent" | "store";
 
+/** True when this tenant has at least one outlet loaded. */
+async function hasOutlets(mvnoId: string) {
+  const { count } = await supabaseAdmin().from("outlets").select("id", { count: "exact", head: true }).eq("mvno_id", mvnoId);
+  return (count ?? 0) > 0;
+}
+
+/** No outlet to recommend: offer a person instead of asking for the location again. */
+async function noOutletFound(ctx: FlowCtx, body: string) {
+  await setState(ctx, {});
+  await say(ctx, {
+    type: "buttons",
+    body,
+    buttons: [
+      { id: "menu:human", title: "Talk to an agent" },
+      { id: "menu:main", title: "Main menu" },
+    ],
+  });
+}
+
+const NO_OUTLET_LIST = "Our shop and agent list isn't available here yet. Our team can tell you the nearest one: tap *Talk to an agent*.";
+
 export async function askLocation(ctx: FlowCtx, purpose: "outlets" | "delivery", data: { kind?: OutletKind; item?: string } = {}) {
+  if (purpose === "outlets" && !(await hasOutlets(ctx.mvno.id))) return noOutletFound(ctx, NO_OUTLET_LIST);
   await setState(ctx, { flow: purpose, awaiting: "location", data });
   const what = data.kind === "agent" ? `agents (top-ups & ${ctx.mvno.wallet_name})` : data.kind === "store" ? "service centres" : "service centres and agents";
   await say(ctx, {
@@ -627,8 +649,9 @@ export async function showOutlets(ctx: FlowCtx, at: { lat: number; lng: number }
   const ai = await aiNearest(ctx, `GPS coordinates ${at.lat.toFixed(4)}, ${at.lng.toFixed(4)} (Uganda)`, kind);
   if (ai) return sendOutletList(ctx, `Closest to you (${ai.place}):`, ai.list);
   if (gps.length) return sendOutletList(ctx, "Nearest to you:", gps);
-  await setState(ctx, { flow: "outlets", awaiting: "location", data: { kind } });
-  await say(ctx, { type: "text", text: "Which *town or area* are you in? I'll find the nearest one for you." });
+  if (!(await hasOutlets(ctx.mvno.id))) return noOutletFound(ctx, NO_OUTLET_LIST);
+  // A pin was shared but nothing matched: don't ask for the location again, offer a person.
+  await noOutletFound(ctx, "I couldn't find a shop or agent near that location. Our team can help you find the nearest one: tap *Talk to an agent*.");
 }
 
 const AREA_STOP = new Set(["i", "im", "am", "in", "at", "near", "the", "my", "is", "area", "town", "place", "around", "stay", "live", "located", "from", "of", "and"]);
@@ -641,6 +664,7 @@ export async function showOutletsByArea(ctx: FlowCtx, text: string, kind?: Outle
     .split(/\s+/)
     .filter((w) => w.length >= 3 && !AREA_STOP.has(w))
     .slice(0, 4);
+  if (!(await hasOutlets(ctx.mvno.id))) return noOutletFound(ctx, NO_OUTLET_LIST);
   if (!words.length) {
     await setState(ctx, { flow: "outlets", awaiting: "location", data: { kind } });
     await say(ctx, { type: "text", text: "Which *town or area* are you in? (e.g. Gulu, Mbale) Or share your location 📍." });
@@ -661,8 +685,11 @@ export async function showOutletsByArea(ctx: FlowCtx, text: string, kind?: Outle
   await setState(ctx, { flow: "outlets", awaiting: "location", data: { kind } });
   await say(ctx, {
     type: "buttons",
-    body: `I couldn't find one near "${text.slice(0, 40)}" yet. Try the nearest big town, or share your location 📍.`,
-    buttons: [{ id: "menu:main", title: "Main menu" }],
+    body: `I couldn't find one near "${text.slice(0, 40)}" yet. Try the nearest big town, share your location 📍, or ask our team.`,
+    buttons: [
+      { id: "menu:human", title: "Talk to an agent" },
+      { id: "menu:main", title: "Main menu" },
+    ],
   });
 }
 

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { ChangePassword } from "./change-password";
 import { AlarmClock, BellRing, CalendarCheck, IdCard, UserPlus, Users, BarChart3, Bell, BookOpen, ChevronDown, FileSpreadsheet, KeyRound, ShieldCheck, Ticket, Inbox, LogOut, Megaphone, Radio, Settings, Smartphone } from "lucide-react";
 import { claimFollowups, WorkspaceProvider, useWorkspace } from "./workspace";
+import { MessageAlerts } from "./message-alerts";
 import { patch, useStore } from "@/lib/store";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { Avatar, cx, relTime, useNow } from "./ui";
@@ -23,6 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Gate>{children}</Gate>
         </main>
         <FollowupBanner />
+        <MessageAlerts />
       </div>
     </WorkspaceProvider>
   );
