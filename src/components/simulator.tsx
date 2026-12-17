@@ -117,7 +117,7 @@ export function Simulator() {
       </div>
 
       <div className="grid flex-1 place-items-center">
-        <div className="relative flex h-[720px] max-h-[calc(100dvh-3rem)] w-[380px] max-w-full flex-col overflow-hidden rounded-[2.5rem] border-[10px] border-zinc-900 bg-chat shadow-2xl">
+        <div className="relative flex h-[720px] max-h-[calc(100dvh-3rem)] w-[380px] max-w-full flex-col overflow-hidden rounded-[2.5rem] border-[10px] border-on bg-chat shadow-2xl">
           <div className="flex items-center gap-2 px-3 py-2.5 text-white" style={{ background: "#075E54" }}>
             <ChevronLeft className="size-5" />
             <div className="grid size-8 place-items-center rounded-full text-sm font-semibold" style={{ background: mvno?.brand_color }}>

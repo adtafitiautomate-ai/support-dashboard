@@ -220,7 +220,7 @@ function BotSettings({ mvno }: { mvno: Mvno }) {
                   key={i}
                   type="button"
                   onClick={() => setHours({ days: on ? hours.days.filter((x) => x !== i) : [...hours.days, i].sort() })}
-                  className={cx("size-8 rounded-full text-xs font-medium ring-1 transition", on ? "bg-zinc-900 text-white ring-zinc-900" : "text-muted ring-black/10 hover:bg-zinc-100")}
+                  className={cx("size-8 rounded-full text-xs font-medium ring-1 transition", on ? "bg-on text-onink ring-on" : "text-muted ring-black/10 hover:bg-sunk")}
                   aria-pressed={on}
                   aria-label={["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i]}
                 >
@@ -483,7 +483,7 @@ function GeneralSettings({ mvno }: { mvno: Mvno }) {
       </div>
       <ol className="space-y-2">
         {items.map((it, i) => (
-          <li key={it.id} className="grid gap-2 rounded-xl bg-zinc-50 p-2.5 ring-1 ring-black/5 sm:grid-cols-[1fr_1.3fr_1fr_auto]">
+          <li key={it.id} className="grid gap-2 rounded-xl bg-sunk p-2.5 ring-1 ring-black/5 sm:grid-cols-[1fr_1.3fr_1fr_auto]">
             <input className={input} maxLength={24} value={it.title} onChange={(e) => update(i, { title: e.target.value })} placeholder="Title" aria-label="Menu title" />
             <input className={input} maxLength={72} value={it.description ?? ""} onChange={(e) => update(i, { description: e.target.value })} placeholder="Short description (optional)" aria-label="Menu description" />
             <select className={input} value={it.action} onChange={(e) => update(i, { action: e.target.value as MenuAction })} aria-label="What it does">
@@ -570,7 +570,7 @@ function BrandingSettings({ mvno }: { mvno: Mvno }) {
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-4 card p-5">
-      <div className="grid h-16 w-40 place-items-center rounded-xl bg-white ring-1 ring-black/5">
+      <div className="grid h-16 w-40 place-items-center rounded-xl bg-card ring-1 ring-black/5">
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={logo} alt={`${mvno.name} logo`} className="max-h-12 max-w-36 object-contain" />
@@ -584,7 +584,7 @@ function BrandingSettings({ mvno }: { mvno: Mvno }) {
         {msg && <p className={cx("mt-1 text-xs", msg.ok ? "text-accent" : "text-danger")}>{msg.text}</p>}
       </div>
       <div className="flex items-center gap-2">
-        <label className={cx("cursor-pointer rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white", busy && "opacity-50")}>
+        <label className={cx("cursor-pointer rounded-full bg-on px-4 py-2 text-xs font-medium text-onink", busy && "opacity-50")}>
           {busy ? "Saving…" : logo ? "Replace" : "Upload logo"}
           <input
             type="file"

@@ -106,7 +106,7 @@ export function LocationsPanel({ mvnoId, offices = false }: { mvnoId: string; of
               const f = e.dataTransfer.files[0];
               if (f) void upload(f);
             }}
-            className="grid cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-line bg-white/50 px-4 py-6 text-center transition hover:border-black/20"
+            className="grid cursor-pointer place-items-center rounded-2xl border-2 border-dashed border-line bg-card/50 px-4 py-6 text-center transition hover:border-ink/20"
           >
             {busy ? <Loader2 className="size-6 animate-spin text-muted" /> : <UploadCloud className="size-6 text-muted" />}
             <div className="mt-2 text-sm font-medium">Upload locations CSV</div>
@@ -123,14 +123,14 @@ export function LocationsPanel({ mvnoId, offices = false }: { mvnoId: string; of
               }}
             />
           </div>
-          <div className="flex rounded-full bg-white/60 p-1 text-[12.5px] font-medium ring-1 ring-black/5">
+          <div className="flex rounded-full bg-card/60 p-1 text-[12.5px] font-medium ring-1 ring-black/5">
             {(
               [
                 ["add", "Add / update by name"],
                 ["replace", "Replace list"],
               ] as const
             ).map(([m, label]) => (
-              <button key={m} onClick={() => setMode(m)} className={cx("flex-1 rounded-full py-1.5 transition", mode === m ? "bg-white shadow-sm" : "text-muted hover:text-ink")}>
+              <button key={m} onClick={() => setMode(m)} className={cx("flex-1 rounded-full py-1.5 transition", mode === m ? "bg-card shadow-sm" : "text-muted hover:text-ink")}>
                 {label}
               </button>
             ))}
@@ -144,7 +144,7 @@ export function LocationsPanel({ mvnoId, offices = false }: { mvnoId: string; of
             <Download className="size-3.5" /> Download CSV template
           </button>
           {result && (
-            <div className={cx("rounded-xl px-3 py-2 text-xs", result.ok ? "bg-white/70 text-ink" : "bg-red-50 text-red-700")}>
+            <div className={cx("rounded-xl px-3 py-2 text-xs", result.ok ? "bg-card/70 text-ink" : "bg-red-50 text-red-700")}>
               {result.text}
               {!!result.skipped?.length && (
                 <ul className="mt-1 max-h-24 list-disc overflow-y-auto pl-4 text-muted">
@@ -161,13 +161,13 @@ export function LocationsPanel({ mvnoId, offices = false }: { mvnoId: string; of
 
         {/* Directory */}
         <div className="min-w-0">
-          <label className="mb-2 flex items-center gap-1.5 rounded-full border border-line bg-white/60 px-3 py-1.5">
+          <label className="mb-2 flex items-center gap-1.5 rounded-full border border-line bg-card/60 px-3 py-1.5">
             <Search className="size-3.5 text-muted" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, area, phone" className="w-full bg-transparent text-xs outline-none" />
           </label>
-          <div className="overflow-x-auto rounded-2xl bg-white/50 ring-1 ring-black/5">
+          <div className="overflow-x-auto rounded-2xl bg-card/50 ring-1 ring-black/5">
             <table className="w-full text-[12.5px]">
-              <thead className="sticky top-0 bg-white/90 text-left text-muted backdrop-blur">
+              <thead className="sticky top-0 bg-card/90 text-left text-muted backdrop-blur">
                 <tr>
                   <th className="px-3 py-2 font-medium">Name</th>
                   <th className="px-3 py-2 font-medium">Area</th>

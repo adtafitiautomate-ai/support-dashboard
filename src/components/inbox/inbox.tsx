@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MessagesSquare, PenSquare, Radio, Search } from "lucide-react";
+import { ChevronDown, MessagesSquare, PenSquare, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useWorkspace } from "@/components/workspace";
 import { PageHeader } from "@/components/app-shell";
-import { cx, Empty, Kbd, useIsNarrow } from "@/components/ui";
+import { cx, Empty, Kbd, Segmented, useIsNarrow } from "@/components/ui";
 import { ConversationList, filterConversations, inView, VIEWS, type InboxView } from "./conversation-list";
 import { Thread } from "./thread";
 import { ContextPanel } from "./context-panel";
@@ -79,80 +79,79 @@ export function Inbox() {
   const conversation = selected ? s.conversations.get(selected) : undefined;
 
   return (
-    <div className="flex h-full flex-col px-3 pb-3 sm:px-6 sm:pb-5">
+    <div className="flex h-full flex-col px-3 pb-3 tab:pr-5 tab:pb-4 tab:pl-0">
       {/* On phones an open chat takes the whole screen (WhatsApp-style). */}
-      <div className={cx(selected && "hidden lg:block")}>
-      <PageHeader
-        title="Messages"
-        subtitle={
-          <>
-            <Radio className="size-3.5 text-emerald-500" /> Real-time WhatsApp conversations across {mvnos.length} tenant{mvnos.length === 1 ? "" : "s"}
-          </>
-        }
-        actions={
-          <button
-            onClick={() => setComposing(true)}
-            className="flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-medium text-ink shadow-md ring-1 ring-black/10 transition hover:bg-surface-2"
-          >
-            New message <PenSquare className="size-4" />
-          </button>
-        }
-      />
-
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <label className="flex w-full items-center gap-2 rounded-full bg-surface px-3.5 py-2 shadow-sm ring-1 ring-black/5 sm:max-w-xs dark:ring-white/5">
-          <Search className="size-4 text-muted" />
-          <input
-            ref={search}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search messages"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-muted"
-          />
-          <span className="hidden sm:inline">
-            <Kbd>Ctrl K</Kbd>
-          </span>
-        </label>
-        <div className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto">
-          {mvnos.length > 1 && (
-            <select
-              value={mvnoFilter}
-              onChange={(e) => setMvnoFilter(e.target.value)}
-              className="h-9 rounded-full bg-surface px-3 text-sm shadow-sm ring-1 ring-black/5 outline-none dark:ring-white/5"
+      <div className={cx(selected && "hidden tab:block")}>
+        <PageHeader
+          title="Messages"
+          subtitle={<>Real-time WhatsApp conversations across {mvnos.length} tenant{mvnos.length === 1 ? "" : "s"}.</>}
+          actions={
+            <button
+              onClick={() => setComposing(true)}
+              className="flex h-11 items-center gap-2 rounded-full bg-card px-5 text-[15px] font-semibold shadow-(--shadow) hover:bg-sunk"
             >
-              <option value="all">All tenants</option>
-              {mvnos.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name}
-                </option>
-              ))}
-            </select>
-          )}
-          <div className="flex max-w-full overflow-x-auto rounded-full glass p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {VIEWS.map((v) => (
-              <button
-                key={v.id}
-                onClick={() => setView(v.id)}
-                className={cx(
-                  "flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[13px] font-medium transition",
-                  view === v.id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink",
-                )}
-              >
-                {v.label}
-                <span className="text-[11px] tabular-nums opacity-60">{counts[v.id]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+              <PenSquare className="size-4" /> New message
+            </button>
+          }
+        />
 
+        <div className="mb-4 flex flex-wrap items-center gap-2.5">
+          <label className="flex h-11 w-full items-center gap-2.5 rounded-full bg-card px-4 shadow-(--shadow) sm:w-[340px]">
+            <Search className="size-4 shrink-0 text-muted" />
+            <input
+              ref={search}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search messages"
+              aria-label="Search messages"
+              className="w-full bg-transparent text-[15px] outline-none placeholder:text-muted"
+            />
+            <span className="hidden sm:inline">
+              <Kbd>Ctrl K</Kbd>
+            </span>
+          </label>
+          {mvnos.length > 1 && (
+            <span className="relative">
+              <select
+                value={mvnoFilter}
+                onChange={(e) => setMvnoFilter(e.target.value)}
+                aria-label="Tenant"
+                className="h-11 appearance-none rounded-full bg-card pr-10 pl-4 text-[15px] font-medium shadow-(--shadow) outline-none"
+              >
+                <option value="all">All tenants</option>
+                {mvnos.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted" />
+            </span>
+          )}
+          <Segmented
+            tone="on"
+            label="Filter chats"
+            className="min-w-0 flex-1"
+            value={view}
+            onChange={setView}
+            options={VIEWS.map((v) => ({
+              id: v.id,
+              label: (
+                <>
+                  {v.label}
+                  <span className="tabular-nums opacity-60">{counts[v.id]}</span>
+                </>
+              ),
+            }))}
+          />
+        </div>
       </div>
 
       <div className="flex min-h-0 flex-1 gap-4">
-        <div className={cx("min-h-0 w-full lg:flex lg:w-auto", selected ? "hidden" : "flex")}>
+        <div className={cx("min-h-0 w-full tab:flex tab:w-auto", selected ? "hidden" : "flex")}>
           <ConversationList list={list} view={view} selected={selected} onSelect={select} />
         </div>
-        <section className={cx("card min-w-0 flex-1 flex-col overflow-hidden", selected ? "flex" : "hidden lg:flex")}>
+        <section className={cx("card min-w-0 flex-1 flex-col overflow-hidden tab:min-w-[420px]", selected ? "flex" : "hidden tab:flex")}>
           {conversation ? (
             <Thread
               key={conversation.id}
@@ -166,11 +165,11 @@ export function Inbox() {
         </section>
         {conversation && showPanel && !narrow && <ContextPanel key={conversation.contact_id} conversation={conversation} />}
       </div>
-      {/* Phones: customer details slide over the chat. */}
+      {/* Below 1180px: customer details open as a drawer over the chat. */}
       {conversation && narrow && mobilePanel && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30 backdrop-blur-[2px]" onClick={() => setMobilePanel(false)}>
-          <div className="flex h-full w-full max-w-sm flex-col p-2" onClick={(e) => e.stopPropagation()}>
-            <button onClick={() => setMobilePanel(false)} className="mb-2 self-end rounded-full bg-white px-3 py-1.5 text-xs font-medium shadow">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setMobilePanel(false)}>
+          <div className="flex h-full w-full max-w-[340px] flex-col p-3" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setMobilePanel(false)} className="mb-2 h-10 self-end rounded-full bg-card px-4 text-sm font-semibold shadow-(--shadow)">
               Close
             </button>
             <div className="flex min-h-0 flex-1">

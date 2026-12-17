@@ -59,9 +59,9 @@ export function AiUsage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex rounded-full bg-white/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
+        <div className="inline-flex rounded-full bg-card/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
           {[7, 30, 90].map((d) => (
-            <button key={d} onClick={() => setDays(d)} className={cx("rounded-full px-3 py-1", days === d ? "bg-zinc-900 text-white" : "text-muted hover:text-ink")}>
+            <button key={d} onClick={() => setDays(d)} className={cx("rounded-full px-3 py-1", days === d ? "bg-on text-onink" : "text-muted hover:text-ink")}>
               {d} days
             </button>
           ))}
@@ -82,7 +82,7 @@ export function AiUsage() {
           <div className="flex h-36 items-end gap-1 overflow-x-auto">
             {data.byDay.map((d) => (
               <div key={d.key} className="group flex min-w-3 flex-1 flex-col items-center gap-1" title={`${d.key}: ${fmt(tokens(d))} tokens, ${d.calls} calls${d.cost !== null ? `, ${usd(d.cost)}` : ""}`}>
-                <div className="w-full rounded-t-md bg-zinc-800 transition group-hover:bg-zinc-600" style={{ height: `${Math.max(3, (tokens(d) / max) * 120)}px` }} />
+                <div className="w-full rounded-t-md bg-on transition group-hover:bg-on/85" style={{ height: `${Math.max(3, (tokens(d) / max) * 120)}px` }} />
                 <span className="text-[10px] text-muted tabular-nums">{d.key.slice(8)}</span>
               </div>
             ))}

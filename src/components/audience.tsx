@@ -19,7 +19,7 @@ const linked = () => {
   return { mvno: p?.get("mvno") ?? null, campaign: (p?.get("campaign") as AudienceMode | null) ?? null };
 };
 
-const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
 
 /** The campaign audience: customers who messaged the tenant (telecoms: from a number in their own ranges). */
 export function AudienceView() {
@@ -93,7 +93,7 @@ export function AudienceView() {
               {ready && (
                 <a
                   href={`/api/audience?mvno=${mvnoId}&format=csv`}
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 transition hover:bg-zinc-50"
+                  className="flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 transition hover:bg-sunk"
                 >
                   <Download className="size-4" /> Export CSV
                 </a>
@@ -106,7 +106,7 @@ export function AudienceView() {
 
         {mvno && data && ready && (
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-full bg-white/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
+            <div className="inline-flex rounded-full bg-card/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
               {(
                 [
                   ["customers", "Customers", Users],
@@ -116,14 +116,14 @@ export function AudienceView() {
                 <button
                   key={id}
                   onClick={() => setTab(id)}
-                  className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-1.5", tab === id ? "bg-zinc-900 text-white" : "text-muted hover:text-ink")}
+                  className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-1.5", tab === id ? "bg-on text-onink" : "text-muted hover:text-ink")}
                 >
                   <Icon className="size-4" /> {label}
                 </button>
               ))}
             </div>
             {tab === "customers" && selected.size > 0 && canEdit && (
-              <button onClick={() => setTab("campaigns")} className="flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-[13px] font-medium text-white">
+              <button onClick={() => setTab("campaigns")} className="flex items-center gap-1.5 rounded-full bg-on px-3.5 py-1.5 text-[13px] font-medium text-onink">
                 <Send className="size-3.5" /> Campaign to {selected.size} selected
               </button>
             )}
@@ -164,7 +164,7 @@ export function AudienceView() {
             </div>
 
             <section className="card min-w-0 p-4 sm:p-5">
-              <div className="mb-3 flex items-center gap-2 rounded-xl bg-white px-3 ring-1 ring-black/10">
+              <div className="mb-3 flex items-center gap-2 rounded-xl bg-card px-3 ring-1 ring-black/10">
                 <Search className="size-4 text-muted" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or number" className="h-10 flex-1 bg-transparent text-sm outline-none" />
               </div>
@@ -177,7 +177,7 @@ export function AudienceView() {
                 </div>
               ) : (
                 <>
-                  <div className="overflow-x-auto rounded-2xl bg-white/50 ring-1 ring-black/5">
+                  <div className="overflow-x-auto rounded-2xl bg-card/50 ring-1 ring-black/5">
                     <table className="w-full min-w-[520px] text-sm">
                       <thead className="text-left text-xs text-muted">
                         <tr className="border-b border-line">
@@ -208,7 +208,7 @@ export function AudienceView() {
                       </thead>
                       <tbody>
                         {data.contacts.map((c) => (
-                          <tr key={c.id} className={cx("border-b border-line/60 last:border-0", selected.has(c.id) && "bg-zinc-50")}>
+                          <tr key={c.id} className={cx("border-b border-line/60 last:border-0", selected.has(c.id) && "bg-sunk")}>
                             {canEdit && (
                               <td className="py-2 pl-3">
                                 <input
@@ -297,7 +297,7 @@ function Ranges({ mvnoId, prefixes, canEdit, onSaved }: { mvnoId: string; prefix
       <p className="mt-0.5 text-xs text-muted">Numbers starting with any of these are saved to the audience.</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {list.map((p) => (
-          <span key={p} className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 font-mono text-xs">
+          <span key={p} className="inline-flex items-center gap-1 rounded-full bg-sunk px-2.5 py-1 font-mono text-xs">
             {toLocalPrefix(p)}…
             {canEdit && (
               <button onClick={() => setList(list.filter((x) => x !== p))} className="text-muted hover:text-ink" aria-label={`Remove ${toLocalPrefix(p)}`}>

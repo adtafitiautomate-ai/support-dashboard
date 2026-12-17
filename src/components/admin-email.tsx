@@ -5,7 +5,7 @@ import { Check, Loader2, Mail, Send, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { api, Badge, cx } from "./ui";
 
-const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
 
 type Form = {
   host: string;
@@ -177,7 +177,7 @@ export function EmailSettings() {
           )}
         </div>
         {tenant && (
-          <label className="flex items-start gap-2 rounded-xl bg-zinc-50 px-3 py-2.5 text-sm ring-1 ring-black/5">
+          <label className="flex items-start gap-2 rounded-xl bg-sunk px-3 py-2.5 text-sm ring-1 ring-black/5">
             <input type="checkbox" className="mt-0.5" checked={shared} onChange={(e) => void toggleShared(e.target.checked)} />
             <span>
               Use the system mail server when {tenant.name} has none of its own
@@ -197,7 +197,7 @@ export function EmailSettings() {
         </div>
         <div>
           <span className="mb-1 block text-xs font-medium text-muted">Security</span>
-          <div className="inline-flex rounded-full bg-zinc-100 p-1 text-[13px] font-medium">
+          <div className="inline-flex rounded-full bg-sunk p-1 text-[13px] font-medium">
             {(
               [
                 [false, "STARTTLS (port 587)"],
@@ -208,7 +208,7 @@ export function EmailSettings() {
                 type="button"
                 key={label}
                 onClick={() => setForm({ ...form, secure: v, port: v ? 465 : 587 })}
-                className={cx("rounded-full px-3 py-1.5", form.secure === v ? "bg-white shadow-sm" : "text-muted")}
+                className={cx("rounded-full px-3 py-1.5", form.secure === v ? "bg-card shadow-sm" : "text-muted")}
               >
                 {label}
               </button>
@@ -246,7 +246,7 @@ export function EmailSettings() {
           <input type="checkbox" checked={form.enabled} onChange={(e) => set("enabled", e.target.checked)} /> Send notification emails
         </label>
         <div className="flex flex-wrap items-center gap-2">
-          <button disabled={busy === "save"} className="flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+          <button disabled={busy === "save"} className="flex items-center gap-2 rounded-xl bg-on px-4 py-2.5 text-sm font-medium text-onink disabled:opacity-60">
             {busy === "save" ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Save settings
           </button>
           {configured &&
@@ -284,7 +284,7 @@ export function EmailSettings() {
             <button
               onClick={test}
               disabled={(!configured && !(tenant && shared)) || !testTo || busy === "test"}
-              className="grid size-10 shrink-0 place-items-center rounded-xl bg-zinc-900 text-white disabled:opacity-40"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-on text-onink disabled:opacity-40"
               title="Send test"
             >
               {busy === "test" ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
@@ -332,7 +332,7 @@ export function EmailLog() {
     }, 250);
     return () => clearTimeout(t);
   }, [status, q, n]);
-  const tone = { sent: "bg-emerald-50 text-emerald-700 ring-emerald-200", failed: "bg-red-50 text-red-700 ring-red-200", not_sent: "bg-zinc-100 text-zinc-600 ring-zinc-200" } as const;
+  const tone = { sent: "bg-emerald-50 text-emerald-700 ring-emerald-200", failed: "bg-red-50 text-red-700 ring-red-200", not_sent: "bg-sunk text-muted ring-line" } as const;
   const label = { sent: "Sent", failed: "Failed", not_sent: "Not sent" } as const;
 
   return (
@@ -341,18 +341,18 @@ export function EmailLog() {
         <h3 className="font-semibold">Email log</h3>
         <span className="text-xs text-muted">{data ? `${data.total.toLocaleString()} in the last 90 days` : ""}</span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="h-9 rounded-full border border-line bg-white px-3 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className="h-9 rounded-full border border-line bg-card px-3 text-sm">
             <option value="">All results</option>
             <option value="sent">Sent</option>
             <option value="failed">Failed</option>
             <option value="not_sent">Not sent</option>
           </select>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search subject" className="h-9 w-44 rounded-full border border-line bg-white px-3 text-sm outline-none" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search subject" className="h-9 w-44 rounded-full border border-line bg-card px-3 text-sm outline-none" />
         </div>
       </div>
       <div className="overflow-x-auto rounded-2xl ring-1 ring-black/5">
         <table className="w-full min-w-[640px] text-[13px]">
-          <thead className="bg-zinc-50 text-left text-xs text-muted">
+          <thead className="bg-sunk text-left text-xs text-muted">
             <tr>
               <th className="px-3 py-2 font-medium">When</th>
               <th className="px-3 py-2 font-medium">To</th>

@@ -32,7 +32,7 @@ type Watch = {
 };
 type Hit = { id: number; full_name: string; extra: Record<string, string>; batch: { label: string; batch_date: string | null } };
 
-const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
 const day = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 /** National ID cards received (uploaded registers), staff search, and the "tell me when it arrives" list. */
@@ -115,7 +115,7 @@ export function IdRegisterView() {
           </ul>
         )}
 
-        <Link href="/waiting-list" className="card mt-6 flex items-center gap-3 px-4 py-3 text-sm transition hover:bg-white/80">
+        <Link href="/waiting-list" className="card mt-6 flex items-center gap-3 px-4 py-3 text-sm transition hover:bg-card/80">
           <BellRing className="size-4 text-muted" />
           <span className="flex-1">
             <span className="font-medium">Waiting list</span>

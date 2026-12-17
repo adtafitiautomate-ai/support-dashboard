@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BellRing, CalendarCheck, IdCard, Loader2, MapPin, Package, Phone, RefreshCw, Smartphone, Sparkles, Tag, Wallet, X } from "lucide-react";
+import { BellRing, CalendarCheck, IdCard, MapPin, Package, RefreshCw, Smartphone, Wallet, X } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { upsertContact, upsertConversation, useStore } from "@/lib/store";
 import type { Conversation, Delivery, Recharge } from "@/lib/types";
-import { api, Avatar, Badge, cx, relTime, useNow } from "@/components/ui";
+import { api, Avatar, Badge, cx, relTime, Segmented, useNow } from "@/components/ui";
 import { formatData, formatMoney, formatPhone } from "@/lib/format";
 import { useWorkspace } from "@/components/workspace";
 import { modulesOf } from "@/lib/modules";
@@ -44,6 +44,7 @@ export function ContextPanel({ conversation: c }: { conversation: Conversation }
   const [summarizing, setSummarizing] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [tagInput, setTagInput] = useState("");
+  const [spin, setSpin] = useState(0);
 
   useEffect(() => {
     const supabase = supabaseBrowser();
@@ -119,103 +120,110 @@ export function ContextPanel({ conversation: c }: { conversation: Conversation }
     await supabaseBrowser().from("deliveries").update({ status }).eq("id", d.id);
   }
 
-  const sentimentEmoji = { positive: "🙂", neutral: "😐", negative: "😠" } as const;
+  const stateLabel = c.status === "bot" ? "With bot" : c.status === "resolved" ? "Resolved" : !c.assignee_id ? "In queue" : c.status === "pending" ? "Pending" : "With agent";
 
   return (
-    <aside className="card flex w-full shrink-0 flex-col overflow-hidden lg:w-[310px]">
-      <div className="flex items-center justify-between px-4 pt-3.5">
-        <span className="text-[13px] font-medium text-muted">Profile</span>
-        <span className="text-[11px] text-muted">{c.ticket_no ? `Ticket #${c.ticket_no}` : "Bot chat"}</span>
+    <aside className="card flex w-full shrink-0 flex-col overflow-hidden wide:w-[300px]">
+      <div className="flex items-center justify-between px-5 pt-4">
+        <span className="text-[14px] font-medium text-muted">Profile</span>
+        <span className="text-[13px] text-muted">{c.ticket_no ? `Ticket #${c.ticket_no}` : stateLabel}</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
+      <div className="flex-1 overflow-y-auto px-5 pb-5">
         {/* Identity */}
-        <div className="flex flex-col items-center pt-3 pb-4 text-center">
-          <Avatar name={contact.name ?? contact.wa_id} size={76} />
-          <div className="mt-2.5 text-[15px] font-semibold">{contact.name ?? "Unknown customer"}</div>
-          <div className="text-xs text-muted">
-            {mods.has("billing") && `${contact.plan ?? "Prepaid"} · `}
+        <div className="flex flex-col items-center pt-4 pb-4 text-center">
+          <Avatar name={contact.name ?? contact.wa_id} size={72} />
+          <div className="mt-3 text-[18px] leading-tight font-bold">{contact.name ?? "Unknown customer"}</div>
+          <div className="mt-0.5 text-[14px] text-muted">
+            {mods.has("billing") && `${contact.plan ?? "Prepaid"}, `}
             {mvno?.name}
           </div>
         </div>
 
-        <div className="space-y-2">
-          <InfoBox icon={<Phone className="size-3.5" />} label="WhatsApp">
-            {formatPhone(contact.wa_id)}
-          </InfoBox>
-          {contact.last_location && (
-            <InfoBox icon={<MapPin className="size-3.5" />} label="Last location">
-              <a
-                href={`https://www.google.com/maps?q=${contact.last_location.lat},${contact.last_location.lng}`}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:underline"
-              >
-                Shared {relTime(contact.last_location.at, now)} ago ↗
-              </a>
-            </InfoBox>
-          )}
-          <InfoBox icon={<Tag className="size-3.5" />} label="Tags">
-            <div className="flex flex-wrap items-center gap-1">
-              {contact.tags.map((t) => (
-                <Badge key={t} tone={t === "vip" ? "amber" : "blue"}>
-                  {t}
-                  <button onClick={() => updateTags(contact.tags.filter((x) => x !== t))} className="opacity-60 hover:opacity-100" aria-label={`Remove ${t}`}>
-                    <X className="size-3" />
-                  </button>
-                </Badge>
-              ))}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const t = tagInput.trim().toLowerCase();
-                  if (t && !contact.tags.includes(t)) void updateTags([...contact.tags, t]);
-                  setTagInput("");
-                }}
-              >
-                <input value={tagInput} onChange={(e) => setTagInput(e.target.value)} placeholder="+ add" className="w-14 bg-transparent text-xs outline-none placeholder:text-muted" />
-              </form>
-            </div>
-          </InfoBox>
+        <div className="text-[13px] text-muted">WhatsApp</div>
+        <div className="text-[16px] font-bold">{formatPhone(contact.wa_id)}</div>
+        {contact.last_location && (
+          <a
+            href={`https://www.google.com/maps?q=${contact.last_location.lat},${contact.last_location.lng}`}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 flex items-center gap-1 text-[13px] text-muted hover:text-ink hover:underline"
+          >
+            <MapPin className="size-3.5" /> Location shared {relTime(contact.last_location.at, now)} ago
+          </a>
+        )}
+
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          {contact.tags.map((t) => (
+            <span key={t} className="inline-flex h-7 items-center gap-1 rounded-full bg-sunk pr-1.5 pl-3 text-[13px] font-medium">
+              {t}
+              <button onClick={() => updateTags(contact.tags.filter((x) => x !== t))} className="grid size-5 place-items-center rounded-full text-muted hover:bg-card hover:text-ink" aria-label={`Remove tag ${t}`}>
+                <X className="size-3" />
+              </button>
+            </span>
+          ))}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const t = tagInput.trim().toLowerCase();
+              if (t && !contact.tags.includes(t)) void updateTags([...contact.tags, t]);
+              setTagInput("");
+            }}
+          >
+            <input
+              value={tagInput}
+              onChange={(e) => setTagInput(e.target.value)}
+              placeholder="+ Add tag"
+              aria-label="Add tag"
+              className="h-7 w-20 rounded-full border border-dashed border-line bg-transparent px-3 text-[13px] outline-none placeholder:text-muted focus:border-ink/30"
+            />
+          </form>
         </div>
 
         {/* Tabs */}
-        <div className="mt-4 mb-3 grid grid-cols-3 rounded-full bg-surface-2 p-1 text-[12.5px] font-medium">
-          {(["overview", "account", "history"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={cx("rounded-full py-1.5 capitalize transition", tab === t ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink")}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          className="mt-4 mb-4"
+          label="Profile sections"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { id: "overview", label: "Overview" },
+            { id: "account", label: "Account" },
+            { id: "history", label: "History" },
+          ]}
+        />
 
         {tab === "overview" && (
-          <div className="space-y-3">
-            <div className="rounded-2xl bg-surface-2 p-3">
-              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted">
-                <Sparkles className="size-3.5 text-violet-500" /> AI summary
-                <button onClick={summarize} disabled={summarizing} className="ml-auto hover:text-ink" title="Regenerate">
-                  {summarizing ? <Loader2 className="size-3.5 animate-spin" /> : <RefreshCw className="size-3.5" />}
+          <div className="space-y-4">
+            <div>
+              <div className="mb-2 flex items-center gap-1.5 text-[16px] font-bold">
+                AI summary
+                <button
+                  onClick={() => {
+                    setSpin((n) => n + 1);
+                    void summarize();
+                  }}
+                  disabled={summarizing}
+                  className="ml-auto grid size-9 place-items-center rounded-full text-muted hover:bg-sunk hover:text-ink disabled:opacity-60"
+                  aria-label="Refresh AI summary"
+                  title="Refresh"
+                >
+                  <RefreshCw key={spin} className={cx("size-4", spin > 0 && "spin-once", summarizing && "animate-spin")} />
                 </button>
               </div>
-              {c.subject && <div className="text-[13px] font-medium">{c.subject}</div>}
-              <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
-                {c.ai_summary ?? "Written automatically when the bot hands a chat to the team."}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1">
-                {c.category && <Badge>{c.category}</Badge>}
+              {c.subject && <div className="text-[15px] font-bold">{c.subject}</div>}
+              <p className="mt-1 text-[15px] leading-[1.5] text-muted">{c.ai_summary ?? "Written automatically when the bot hands a chat to the team."}</p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {c.category && <span className="rounded-full bg-sunk px-3 py-0.5 text-[13px] font-medium">{c.category}</span>}
                 {c.sentiment && (
-                  <Badge tone={c.sentiment === "negative" ? "red" : c.sentiment === "positive" ? "green" : "neutral"}>
-                    {sentimentEmoji[c.sentiment]} {c.sentiment}
-                  </Badge>
+                  <span className={cx("rounded-full px-3 py-0.5 text-[13px] font-medium", c.sentiment === "negative" ? "st-warn" : c.sentiment === "positive" ? "st-ok" : "bg-sunk")}>
+                    Mood: {c.sentiment}
+                  </span>
                 )}
               </div>
-              {aiError && <p className="mt-1 text-xs text-danger">{aiError}</p>}
+              {aiError && <p className="mt-1 text-[13px] text-danger">{aiError}</p>}
             </div>
-            <div className="rounded-2xl bg-surface-2 p-3 text-[13px]">
+            <div className="rounded-[18px] bg-sunk p-3.5 text-[13px]">
               <Row k="Opened" v={new Date(c.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })} />
               {c.handoff_at && <Row k="Handed to team" v={`${relTime(c.handoff_at, now)} ago`} />}
               {c.first_response_at && c.handoff_at && (
@@ -398,21 +406,10 @@ export function ContextPanel({ conversation: c }: { conversation: Conversation }
   );
 }
 
-function InfoBox({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl bg-surface-2 px-3 py-2.5">
-      <div className="mb-0.5 flex items-center gap-1.5 text-[11px] text-muted">
-        {icon} {label}
-      </div>
-      <div className="text-[13px] font-medium">{children}</div>
-    </div>
-  );
-}
-
 function Section({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-surface-2 p-3">
-      <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted">
+    <div className="rounded-[18px] bg-sunk p-3.5">
+      <div className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-muted">
         {icon} {title}
       </div>
       {children}
@@ -422,7 +419,7 @@ function Section({ icon, title, children }: { icon: React.ReactNode; title: stri
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-surface px-2.5 py-1.5">
+    <div className="rounded-xl bg-card px-2.5 py-1.5">
       <div className="text-[11px] text-muted">{label}</div>
       <div className="text-[13px] font-semibold tabular-nums">{value}</div>
     </div>
@@ -460,18 +457,18 @@ function EraseCustomer({ contactId, mvnoId }: { contactId: string; mvnoId: strin
   }
 
   return (
-    <div className="mt-6 rounded-2xl border border-red-200 bg-red-50/60 p-3 text-[13px]">
-      <div className="font-medium text-red-800">Erase customer data</div>
-      <p className="mt-0.5 text-xs text-red-700/80">
+    <div className="st-bad mt-6 rounded-[18px] p-3.5 text-[13px]">
+      <div className="font-bold">Erase customer data</div>
+      <p className="mt-0.5 text-[12px] opacity-85">
         For data-protection deletion requests. Permanently deletes this customer&apos;s chats, messages, photos and profile. Top-up records are kept for finance, unlinked.
       </p>
       {step === "idle" ? (
-        <button onClick={() => setStep("confirm")} className="mt-2 rounded-lg px-2.5 py-1 text-xs font-medium text-red-700 ring-1 ring-red-300 hover:bg-red-100">
+        <button onClick={() => setStep("confirm")} className="mt-2 h-9 rounded-full border border-current/30 px-4 text-[13px] font-semibold hover:bg-black/5">
           Erase…
         </button>
       ) : (
         <div className="mt-2 flex items-center gap-2">
-          <button onClick={erase} disabled={step === "busy"} className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-medium text-white disabled:opacity-60">
+          <button onClick={erase} disabled={step === "busy"} className="h-9 rounded-full bg-danger px-4 text-[13px] font-bold text-white disabled:opacity-60">
             {step === "busy" ? "Erasing…" : "Yes, erase permanently"}
           </button>
           <button onClick={() => setStep("idle")} className="text-xs text-muted hover:text-ink">

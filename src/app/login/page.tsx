@@ -26,7 +26,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-full bg-white lg:grid-cols-[minmax(420px,1fr)_1.2fr] dark:bg-surface">
+    <main className="grid min-h-full bg-card lg:grid-cols-[minmax(420px,1fr)_1.2fr] dark:bg-surface">
       {/* Form */}
       <section className="flex flex-col px-6 py-8 sm:px-12">
         <div className="flex items-center">
@@ -41,8 +41,8 @@ export default function LoginPage() {
           <form onSubmit={signIn} className="mt-8 space-y-4">
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium">Email or username</span>
-              <span className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 transition focus-within:border-zinc-900 focus-within:ring-4 focus-within:ring-zinc-900/5 dark:border-line dark:bg-surface-2">
-                <Mail className="size-4 text-zinc-400" />
+              <span className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 transition focus-within:border-on focus-within:ring-4 focus-within:ring-on/5 dark:border-line dark:bg-surface-2">
+                <Mail className="size-4 text-muted" />
                 <input
                   type="text"
                   required
@@ -52,14 +52,14 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. sophie or you@company.com"
-                  className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-zinc-400"
+                  className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-muted"
                 />
               </span>
             </label>
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-medium">Password</span>
-              <span className="flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 transition focus-within:border-zinc-900 focus-within:ring-4 focus-within:ring-zinc-900/5 dark:border-line dark:bg-surface-2">
-                <Lock className="size-4 text-zinc-400" />
+              <span className="flex items-center gap-2 rounded-xl border border-line bg-card px-3 transition focus-within:border-on focus-within:ring-4 focus-within:ring-on/5 dark:border-line dark:bg-surface-2">
+                <Lock className="size-4 text-muted" />
                 <input
                   type="password"
                   required
@@ -67,14 +67,14 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-zinc-400"
+                  className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-muted"
                 />
               </span>
             </label>
             {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{error}</p>}
             <button
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-white dark:text-zinc-900"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-on py-2.5 text-sm font-medium text-onink transition hover:bg-on disabled:opacity-60 dark:bg-card dark:text-ink"
             >
               {busy ? <Loader2 className="size-4 animate-spin" /> : <>Sign in <ArrowRight className="size-4" /></>}
             </button>
@@ -83,7 +83,7 @@ export default function LoginPage() {
           
         </div>
 
-        <p className="text-xs text-zinc-400">Tuongee · Customer care on WhatsApp</p>
+        <p className="text-xs text-muted">Tuongee · Customer care on WhatsApp</p>
       </section>
 
       {/* Photo */}

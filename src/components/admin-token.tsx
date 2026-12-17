@@ -23,7 +23,7 @@ export function TokenCountdown({ token, onRenew }: { token: TokenInfo | null; on
     tone = ms <= 0 || days < 3 ? "red" : days < 14 ? "amber" : "green";
   }
   return (
-    <div className="mt-2 flex w-full items-center gap-2 rounded-xl bg-white/60 px-3 py-2 text-xs">
+    <div className="mt-2 flex w-full items-center gap-2 rounded-xl bg-card/60 px-3 py-2 text-xs">
       <KeyRound className="size-3.5 shrink-0 text-muted" />
       <span className="text-muted">WhatsApp token</span>
       <Badge tone={tone}>{label}</Badge>
@@ -60,7 +60,7 @@ export function RenewToken({ mvnoId, mvnoName, onClose, onSaved }: { mvnoId: str
   const close = done ? onSaved : onClose;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/25 p-4 backdrop-blur-sm" onClick={close}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-lg rounded-3xl bg-card p-6 shadow-2xl">
         <div className="mb-4 flex items-center">
           <h2 className="text-lg font-semibold">Renew WhatsApp token · {mvnoName}</h2>
           <button onClick={close} className="ml-auto text-muted hover:text-ink" aria-label="Close">
@@ -75,7 +75,7 @@ export function RenewToken({ mvnoId, mvnoName, onClose, onSaved }: { mvnoId: str
                 ? `Valid until ${new Date(done.expires_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}.`
                 : "It never expires."}
             </p>
-            <button onClick={onSaved} className="w-full rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white">
+            <button onClick={onSaved} className="w-full rounded-xl bg-on py-2.5 text-sm font-medium text-onink">
               Done
             </button>
           </div>
@@ -94,12 +94,12 @@ export function RenewToken({ mvnoId, mvnoName, onClose, onSaved }: { mvnoId: str
               value={token}
               onChange={(e) => setToken(e.target.value.trim())}
               placeholder="EAA…"
-              className="w-full rounded-xl border border-line bg-white px-3 py-2 font-mono text-xs outline-none focus:border-black/30"
+              className="w-full rounded-xl border border-line bg-card px-3 py-2 font-mono text-xs outline-none focus:border-ink/30"
             />
             {error && <p className="text-sm text-danger">{error}</p>}
             <button
               disabled={busy || token.length < 20}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-on py-2.5 text-sm font-medium text-onink disabled:opacity-60"
             >
               {busy && <Loader2 className="size-4 animate-spin" />} Save token
             </button>

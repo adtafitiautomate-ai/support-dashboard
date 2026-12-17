@@ -127,7 +127,7 @@ export function ReportsView() {
             <button onClick={downloadAll} className="glass flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium">
               <Download className="size-4" /> Download all
             </button>
-            <a href={csvUrl} download className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 transition hover:bg-zinc-50">
+            <a href={csvUrl} download className="flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 transition hover:bg-sunk">
               <Download className="size-4" /> Download CSV
             </a>
           </div>
@@ -151,7 +151,7 @@ export function ReportsView() {
             <button
               key={p.id}
               onClick={() => setRange({ from: daysAgo(p.id - 1), to: daysAgo(0), preset: p.id })}
-              className={cx("rounded-full px-3 py-1 text-[13px] font-medium transition", range.preset === p.id ? "bg-white shadow-sm" : "text-muted hover:text-ink")}
+              className={cx("rounded-full px-3 py-1 text-[13px] font-medium transition", range.preset === p.id ? "bg-card shadow-sm" : "text-muted hover:text-ink")}
             >
               {p.label}
             </button>
@@ -172,9 +172,9 @@ export function ReportsView() {
             <button
               key={id}
               onClick={() => setType(id)}
-              className={cx("flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition", type === id ? "bg-white shadow-sm" : "hover:bg-white/50")}
+              className={cx("flex w-full items-start gap-3 rounded-2xl px-3 py-2.5 text-left transition", type === id ? "bg-card shadow-sm" : "hover:bg-card/50")}
             >
-              <span className={cx("mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl", type === id ? "bg-zinc-900 text-white" : "bg-white/70 text-muted")}>
+              <span className={cx("mt-0.5 grid size-8 shrink-0 place-items-center rounded-xl", type === id ? "bg-on text-onink" : "bg-card/70 text-muted")}>
                 <Icon className="size-4" />
               </span>
               <span>
@@ -210,7 +210,7 @@ export function ReportsView() {
           {state === "ready" && data && data.rows.length > 0 && type === "summary" && (
             <div className="grid gap-3 p-5 sm:grid-cols-2 xl:grid-cols-4">
               {data.rows.map(([k, v]) => (
-                <div key={String(k)} className="rounded-2xl bg-white/70 p-4 ring-1 ring-black/5">
+                <div key={String(k)} className="rounded-2xl bg-card/70 p-4 ring-1 ring-black/5">
                   <div className="text-xs text-muted">{k}</div>
                   <div className="mt-1 text-xl font-semibold tabular-nums">{v === null ? "–" : typeof v === "number" ? v.toLocaleString() : v}</div>
                 </div>
@@ -221,7 +221,7 @@ export function ReportsView() {
           {state === "ready" && data && data.rows.length > 0 && type !== "summary" && (
             <div className="max-h-[calc(100dvh-300px)] overflow-auto">
               <table className="w-full text-[13px]">
-                <thead className="sticky top-0 bg-white/90 backdrop-blur">
+                <thead className="sticky top-0 bg-card/90 backdrop-blur">
                   <tr>
                     {data.columns.map((c) => (
                       <th key={c} className="border-b border-line px-4 py-2.5 text-left font-medium whitespace-nowrap text-muted">
@@ -232,7 +232,7 @@ export function ReportsView() {
                 </thead>
                 <tbody>
                   {data.rows.slice(0, 500).map((row, i) => (
-                    <tr key={i} className="hover:bg-white/60">
+                    <tr key={i} className="hover:bg-card/60">
                       {row.map((v, j) => (
                         <td key={j} className={cx("border-b border-line/60 px-4 py-2 whitespace-nowrap", typeof v === "number" && "text-right tabular-nums")}>
                           {v === null || v === "" ? <span className="text-muted">–</span> : typeof v === "number" ? v.toLocaleString() : v}

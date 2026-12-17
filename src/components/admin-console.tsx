@@ -27,7 +27,7 @@ type AdminUser = {
   memberships: { mvno_id: string; role: MemberRole }[];
 };
 
-const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
 const ROLES: MemberRole[] = ["admin", "supervisor", "agent"];
 const roleTone = { admin: "violet", supervisor: "blue", agent: "neutral" } as const;
 
@@ -91,7 +91,7 @@ export function AdminConsole() {
             </button>
             <button
               onClick={() => setEditing({ name: "", brand_color: "#111827", currency: "UGX", bot_name: "Assistant", wallet_name: "mobile money", sla_first_response_mins: 5 })}
-              className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 hover:bg-zinc-50"
+              className="flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 hover:bg-sunk"
             >
               <Plus className="size-4" /> New tenant
             </button>
@@ -109,7 +109,7 @@ export function AdminConsole() {
             ["activity", "Activity", History, ""],
           ] as const
         ).map(([id, label, Icon, n]) => (
-          <button key={id} onClick={() => setTab(id)} className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium", tab === id ? "bg-white shadow-sm" : "text-muted hover:text-ink")}>
+          <button key={id} onClick={() => setTab(id)} className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-medium", tab === id ? "bg-card shadow-sm" : "text-muted hover:text-ink")}>
             <Icon className="size-4" /> {label} <span className="text-[11px] opacity-60">{n}</span>
           </button>
         ))}
@@ -130,7 +130,7 @@ export function AdminConsole() {
                     Bot “{m.bot_name}” · {m.currency} · {m.wallet_name}
                   </div>
                 </div>
-                <button onClick={() => setEditing(m)} className="rounded-lg p-1.5 text-muted hover:bg-white hover:text-ink" title="Edit">
+                <button onClick={() => setEditing(m)} className="rounded-lg p-1.5 text-muted hover:bg-card hover:text-ink" title="Edit">
                   <Pencil className="size-4" />
                 </button>
               </div>
@@ -140,7 +140,7 @@ export function AdminConsole() {
                   ["With agents", m.open],
                   ["With bot", m.with_bot],
                 ].map(([k, v]) => (
-                  <div key={k as string} className="rounded-xl bg-white/60 py-2">
+                  <div key={k as string} className="rounded-xl bg-card/60 py-2">
                     <div className="text-lg font-semibold tabular-nums">{v}</div>
                     <div className="text-[11px] text-muted">{k}</div>
                   </div>
@@ -171,7 +171,7 @@ export function AdminConsole() {
         <section className="card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
-              <thead className="bg-white/70 text-left text-muted">
+              <thead className="bg-card/70 text-left text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">User</th>
                   <th className="px-4 py-2.5 font-medium">Tenant access</th>
@@ -286,7 +286,7 @@ function UserRow({
       <td className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {u.memberships.map((m) => (
-            <span key={m.mvno_id} className="inline-flex items-center gap-1 rounded-full bg-white/70 py-0.5 pr-1 pl-2 text-xs ring-1 ring-black/5">
+            <span key={m.mvno_id} className="inline-flex items-center gap-1 rounded-full bg-card/70 py-0.5 pr-1 pl-2 text-xs ring-1 ring-black/5">
               {mvnoName(m.mvno_id)}
               <select
                 value={m.role}
@@ -294,7 +294,7 @@ function UserRow({
                 onChange={(e) => run({ action: "set_membership", mvno_id: m.mvno_id, role: e.target.value })}
                 className={cx(
                   "rounded-full bg-transparent text-xs font-medium outline-none",
-                  roleTone[m.role] === "violet" ? "text-violet-700" : roleTone[m.role] === "blue" ? "text-sky-700" : "text-zinc-600",
+                  roleTone[m.role] === "violet" ? "text-violet-700" : roleTone[m.role] === "blue" ? "text-sky-700" : "text-muted",
                 )}
               >
                 {ROLES.map((r) => (
@@ -317,7 +317,7 @@ function UserRow({
                 setAdding(false);
                 if (e.target.value) await run({ action: "set_membership", mvno_id: e.target.value, role: "agent" });
               }}
-              className="rounded-full border border-line bg-white px-2 py-0.5 text-xs"
+              className="rounded-full border border-line bg-card px-2 py-0.5 text-xs"
             >
               <option value="">Choose tenant…</option>
               {available.map((m) => (
@@ -346,24 +346,24 @@ function UserRow({
               const r = await run({ action: "reset_password" });
               if (r?.password) onSecret({ email: displayLogin(u.email), password: r.password, title: "Password reset", delivery: r });
             }}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-white hover:text-ink"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-card hover:text-ink"
           >
             <KeyRound className="size-3.5" /> Reset password
           </button>
-          <button disabled={busy} onClick={() => setEditingEmail(true)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-white hover:text-ink">
+          <button disabled={busy} onClick={() => setEditingEmail(true)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-card hover:text-ink">
             <Mail className="size-3.5" /> {u.contact_email ? "Email" : "Add email"}
           </button>
           <button
             disabled={busy}
             onClick={() => run({ action: "set_platform_admin", value: !u.is_platform_admin })}
-            className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-white hover:text-ink"
+            className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-card hover:text-ink"
           >
             {u.is_platform_admin ? "Remove super admin" : "Make super admin"}
           </button>
           <button
             disabled={busy}
             onClick={() => run({ action: "set_disabled", disabled: !u.disabled })}
-            className={cx("rounded-lg px-2 py-1 text-xs hover:bg-white", u.disabled ? "text-ink" : "text-danger")}
+            className={cx("rounded-lg px-2 py-1 text-xs hover:bg-card", u.disabled ? "text-ink" : "text-danger")}
           >
             {u.disabled ? "Enable" : "Disable"}
           </button>
@@ -386,7 +386,7 @@ function UserRow({
                 </button>
               </span>
             ) : (
-              <button disabled={busy} onClick={() => setConfirmDelete(true)} className="rounded-lg px-2 py-1 text-xs font-medium text-danger hover:bg-white">
+              <button disabled={busy} onClick={() => setConfirmDelete(true)} className="rounded-lg px-2 py-1 text-xs font-medium text-danger hover:bg-card">
                 Delete
               </button>
             ))}
@@ -399,7 +399,7 @@ function UserRow({
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/25 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-card p-6 shadow-2xl">
         <div className="mb-4 flex items-center">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button onClick={onClose} className="ml-auto text-muted hover:text-ink" aria-label="Close">
@@ -478,14 +478,14 @@ function MvnoForm({ initial, onClose, onSaved }: { initial: Partial<AdminMvno>; 
     <Modal title={isNew ? "New tenant" : `Edit ${initial.name}`} onClose={onClose}>
       <form onSubmit={save} className="space-y-3">
         <L label="Type" hint={telecom ? "Bundles, airtime, mobile money, USSD codes and SIM help." : "Your own menu (set in Settings), answers from the knowledge base, no telecom features. Sourced answers only by default."}>
-          <div className="grid grid-cols-2 rounded-xl bg-zinc-100 p-1 text-[13px] font-medium">
+          <div className="grid grid-cols-2 rounded-xl bg-sunk p-1 text-[13px] font-medium">
             {(
               [
                 ["telecom", "Mobile network"],
                 ["general", "General business"],
               ] as const
             ).map(([k, label]) => (
-              <button key={k} type="button" onClick={() => setF({ ...f, kind: k, modules: isNew ? defaultModules(k) : f.modules })} className={cx("rounded-lg py-1.5 transition", f.kind === k ? "bg-white shadow-sm" : "text-muted hover:text-ink")}>
+              <button key={k} type="button" onClick={() => setF({ ...f, kind: k, modules: isNew ? defaultModules(k) : f.modules })} className={cx("rounded-lg py-1.5 transition", f.kind === k ? "bg-card shadow-sm" : "text-muted hover:text-ink")}>
                 {label}
               </button>
             ))}
@@ -496,7 +496,7 @@ function MvnoForm({ initial, onClose, onSaved }: { initial: Partial<AdminMvno>; 
             <input required className={field} value={f.name} onChange={set("name")} placeholder={telecom ? "e.g. SalamTel" : "e.g. Embassy of …"} />
           </L>
           <L label="Colour">
-            <input type="color" className="h-[38px] w-full rounded-xl border border-line bg-white" value={f.brand_color} onChange={set("brand_color")} />
+            <input type="color" className="h-[38px] w-full rounded-xl border border-line bg-card" value={f.brand_color} onChange={set("brand_color")} />
           </L>
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -520,7 +520,7 @@ function MvnoForm({ initial, onClose, onSaved }: { initial: Partial<AdminMvno>; 
         <L label="Features" hint="What staff see for this tenant: pages, inbox panel and reports. The bot follows the type above.">
           <div className="grid gap-1.5 sm:grid-cols-2">
             {MODULE_KEYS.map((k) => (
-              <label key={k} className="flex items-start gap-2 rounded-xl bg-zinc-50 px-2.5 py-2 text-sm ring-1 ring-black/5">
+              <label key={k} className="flex items-start gap-2 rounded-xl bg-sunk px-2.5 py-2 text-sm ring-1 ring-black/5">
                 <input
                   type="checkbox"
                   className="mt-0.5"
@@ -588,12 +588,12 @@ function MvnoForm({ initial, onClose, onSaved }: { initial: Partial<AdminMvno>; 
           </L>
         </div>
         {isNew && (
-          <p className="rounded-xl bg-zinc-50 px-3 py-2 text-xs text-muted">
+          <p className="rounded-xl bg-sunk px-3 py-2 text-xs text-muted">
             The new tenant starts on the simulator. Connect its WhatsApp number in Settings → WhatsApp number, then add bundles, outlets and knowledge in the Knowledge page.
           </p>
         )}
         {error && <p className="text-sm text-danger">{error}</p>}
-        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-on py-2.5 text-sm font-medium text-onink disabled:opacity-60">
           {busy && <Loader2 className="size-4 animate-spin" />} {isNew ? "Create tenant" : "Save changes"}
         </button>
       </form>
@@ -684,7 +684,7 @@ function CreateUser({
           Super admin (access to every tenant and this console)
         </label>
         {error && <p className="text-sm text-danger">{error}</p>}
-        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-on py-2.5 text-sm font-medium text-onink disabled:opacity-60">
           {busy && <Loader2 className="size-4 animate-spin" />} Create login & email details
         </button>
       </form>
@@ -699,13 +699,13 @@ function SecretDialog({ email, password, title, delivery, onClose }: { email: st
     <Modal title={title} onClose={onClose}>
       <DeliveryNote d={delivery} />
       <p className="mb-3 text-sm text-muted">The password is shown only once here.</p>
-      <pre className="rounded-xl bg-zinc-50 p-3 font-mono text-[13px] whitespace-pre-wrap ring-1 ring-black/5">{text}</pre>
+      <pre className="rounded-xl bg-sunk p-3 font-mono text-[13px] whitespace-pre-wrap ring-1 ring-black/5">{text}</pre>
       <button
         onClick={async () => {
           await navigator.clipboard.writeText(text);
           setCopied(true);
         }}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-on py-2.5 text-sm font-medium text-onink"
       >
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy credentials"}
       </button>
@@ -749,17 +749,17 @@ function EmailDialog({ name, current, onClose, onSave }: { name: string; current
             setBusy(false);
           }
         }}
-        className="w-full max-w-sm space-y-3 rounded-3xl bg-white p-6 shadow-2xl"
+        className="w-full max-w-sm space-y-3 rounded-3xl bg-card p-6 shadow-2xl"
       >
         <h2 className="text-lg font-semibold">Email for {name}</h2>
         <p className="text-sm text-muted">Login details and password resets are sent here.</p>
         <input type="email" required autoFocus className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
         {error && <p className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-medium text-muted hover:bg-zinc-100">
+          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-medium text-muted hover:bg-sunk">
             Cancel
           </button>
-          <button disabled={busy} className="flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+          <button disabled={busy} className="flex items-center gap-2 rounded-xl bg-on px-4 py-2 text-sm font-medium text-onink disabled:opacity-60">
             {busy && <Loader2 className="size-4 animate-spin" />} Save
           </button>
         </div>

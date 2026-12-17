@@ -147,7 +147,7 @@ export function TicketsView() {
         ) : (
           <div className="h-full overflow-auto">
             <table className="w-full text-[13px]">
-              <thead className="sticky top-0 z-10 bg-white/85 text-left text-muted backdrop-blur">
+              <thead className="sticky top-0 z-10 bg-card/85 text-left text-muted backdrop-blur">
                 <tr>
                   {["Ticket", "Customer", "Subject", "Status", "Priority", "Assignee", "SLA", "Updated"].map((h) => (
                     <th key={h} className="border-b border-line px-4 py-2.5 font-medium whitespace-nowrap">
@@ -160,7 +160,7 @@ export function TicketsView() {
                 {shown.map((r) => {
                   const who = r.assignee_id ? s.profiles.get(r.assignee_id) : null;
                   return (
-                    <tr key={r.id} onClick={() => open(r.id)} className={cx("cursor-pointer border-b border-line/60 transition hover:bg-white/60", openId === r.id && "bg-white")}>
+                    <tr key={r.id} onClick={() => open(r.id)} className={cx("cursor-pointer border-b border-line/60 transition hover:bg-card/60", openId === r.id && "bg-card")}>
                       <td className="px-4 py-2.5 font-medium whitespace-nowrap tabular-nums">#{r.ticket_no}</td>
                       <td className="px-4 py-2.5">
                         <div className="flex items-center gap-2">
@@ -283,12 +283,12 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
   // Portal to <body>: the app's main area is its own stacking layer, so a drawer rendered
   // inside it would sit under the top navbar.
   return createPortal(
-    <div className="fixed inset-0 z-60 flex justify-end bg-zinc-900/20 backdrop-blur-[2px]" onClick={onClose}>
+    <div className="fixed inset-0 z-60 flex justify-end bg-on/20 backdrop-blur-[2px]" onClick={onClose}>
       <aside
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Ticket details"
-        className="relative m-2 flex h-[calc(100%-1rem)] w-full max-w-140 flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/5"
+        className="relative m-2 flex h-[calc(100%-1rem)] w-full max-w-140 flex-col overflow-hidden rounded-3xl bg-card shadow-2xl ring-1 ring-black/5"
       >
         {!t ? (
           <div className="grid flex-1 place-items-center">
@@ -299,7 +299,7 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
             <header className="border-b border-line px-6 pt-4 pb-5">
               {/* Toolbar row: identity left, actions right, never overlapping the title */}
               <div className="flex items-center gap-2">
-                <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold tabular-nums">{t.ticket_no ? `#${t.ticket_no}` : "Bot chat"}</span>
+                <span className="rounded-full bg-sunk px-2.5 py-1 text-xs font-semibold tabular-nums">{t.ticket_no ? `#${t.ticket_no}` : "Bot chat"}</span>
                 <span className="inline-flex items-center gap-1.5 text-xs text-muted">
                   <span className="size-2 rounded-full" style={{ background: s.mvnos.get(t.mvno_id)?.brand_color }} />
                   {s.mvnos.get(t.mvno_id)?.name}
@@ -310,18 +310,18 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
                 <div className="ml-auto flex items-center gap-1">
                   <button
                     onClick={() => setEscalating(true)}
-                    className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-black/10 transition hover:bg-zinc-100"
+                    className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-black/10 transition hover:bg-sunk"
                     title="Email this ticket to the team that needs to act on it"
                   >
                     <Megaphone className="size-3.5" /> Escalate
                   </button>
                   <Link
                     href={`/inbox?c=${t.id}`}
-                    className="flex items-center gap-1.5 rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-zinc-700"
+                    className="flex items-center gap-1.5 rounded-full bg-on px-3.5 py-1.5 text-xs font-medium text-onink transition hover:bg-on/85"
                   >
                     <MessageSquareText className="size-3.5" /> Reply
                   </Link>
-                  <button onClick={onClose} className="grid size-8 place-items-center rounded-full text-muted transition hover:bg-zinc-100 hover:text-ink" aria-label="Close" title="Close (Esc)">
+                  <button onClick={onClose} className="grid size-8 place-items-center rounded-full text-muted transition hover:bg-sunk hover:text-ink" aria-label="Close" title="Close (Esc)">
                     <X className="size-4.5" />
                   </button>
                 </div>
@@ -338,13 +338,13 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
               </div>
 
               {/* Status */}
-              <div className="mt-4 grid grid-cols-4 rounded-2xl bg-zinc-100 p-1 text-[13px] font-medium">
+              <div className="mt-4 grid grid-cols-4 rounded-2xl bg-sunk p-1 text-[13px] font-medium">
                 {(["bot", "open", "pending", "resolved"] as const).map((st) => (
                   <button
                     key={st}
                     disabled={!!busy}
                     onClick={() => setStatus(st)}
-                    className={cx("flex items-center justify-center gap-1.5 rounded-xl py-1.5 transition", t.status === st ? "bg-white shadow-sm" : "text-muted hover:text-ink")}
+                    className={cx("flex items-center justify-center gap-1.5 rounded-xl py-1.5 transition", t.status === st ? "bg-card shadow-sm" : "text-muted hover:text-ink")}
                   >
                     {busy === st ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -364,7 +364,7 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <label className="text-xs text-muted">
                   Priority
-                  <select value={t.priority} onChange={(e) => act({ action: "priority", priority: e.target.value }, "priority")} className="mt-1 w-full rounded-xl border border-line bg-white px-2.5 py-1.5 text-sm text-ink">
+                  <select value={t.priority} onChange={(e) => act({ action: "priority", priority: e.target.value }, "priority")} className="mt-1 w-full rounded-xl border border-line bg-card px-2.5 py-1.5 text-sm text-ink">
                     {["low", "normal", "high", "urgent"].map((p) => (
                       <option key={p} value={p}>
                         {p[0].toUpperCase() + p.slice(1)}
@@ -374,7 +374,7 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
                 </label>
                 <label className="text-xs text-muted">
                   Assignee
-                  <select value={t.assignee_id ?? ""} onChange={(e) => act({ action: "assign", userId: e.target.value || null }, "assign")} className="mt-1 w-full rounded-xl border border-line bg-white px-2.5 py-1.5 text-sm text-ink">
+                  <select value={t.assignee_id ?? ""} onChange={(e) => act({ action: "assign", userId: e.target.value || null }, "assign")} className="mt-1 w-full rounded-xl border border-line bg-card px-2.5 py-1.5 text-sm text-ink">
                     <option value="">Unassigned</option>
                     {team.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -435,7 +435,7 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
               </div>
 
               {t.ai_summary && (
-                <div className="mt-3 rounded-2xl bg-zinc-50 p-3 text-[13px]">
+                <div className="mt-3 rounded-2xl bg-sunk p-3 text-[13px]">
                   <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted">
                     <Sparkles className="size-3.5 text-violet-500" /> AI summary
                   </div>
@@ -444,9 +444,9 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
               )}
 
               {/* Activity / transcript */}
-              <div className="mt-5 mb-2 flex gap-1 rounded-full bg-zinc-100 p-1 text-[12.5px] font-medium">
+              <div className="mt-5 mb-2 flex gap-1 rounded-full bg-sunk p-1 text-[12.5px] font-medium">
                 {(["activity", "transcript"] as const).map((v) => (
-                  <button key={v} onClick={() => setView(v)} className={cx("flex-1 rounded-full py-1.5 capitalize", view === v ? "bg-white shadow-sm" : "text-muted")}>
+                  <button key={v} onClick={() => setView(v)} className={cx("flex-1 rounded-full py-1.5 capitalize", view === v ? "bg-card shadow-sm" : "text-muted")}>
                     {v === "activity" ? `Activity & notes (${timeline.length})` : `Transcript (${(messages ?? []).filter((m) => !m.is_internal && m.type !== "event").length})`}
                   </button>
                 ))}
@@ -466,7 +466,7 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
                   ))}
                 </ol>
               ) : (
-                <div className="rounded-2xl bg-zinc-50 p-3">
+                <div className="rounded-2xl bg-sunk p-3">
                   {(messages ?? [])
                     .filter((m) => !m.is_internal && m.type !== "event")
                     .map((m) => (
@@ -506,7 +506,7 @@ function TicketDrawer({ id, onClose, onChanged }: { id: string; onClose: () => v
 
 function Fact({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "red" }) {
   return (
-    <div className="rounded-xl bg-zinc-50 px-3 py-2">
+    <div className="rounded-xl bg-sunk px-3 py-2">
       <div className="text-[11px] text-muted">{label}</div>
       <div className={cx("font-medium", tone === "red" && "text-danger")}>{value}</div>
       {sub && <div className={cx("text-[11px]", tone === "red" ? "text-danger" : "text-muted")}>{sub}</div>}

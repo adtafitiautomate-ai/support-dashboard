@@ -4,27 +4,33 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChangePassword } from "./change-password";
-import { AlarmClock, BellRing, CalendarCheck, IdCard, UserPlus, Users, BarChart3, Bell, BookOpen, ChevronDown, FileSpreadsheet, KeyRound, ShieldCheck, Ticket, Inbox, LogOut, Megaphone, Radio, Settings, Smartphone } from "lucide-react";
+import { AlarmClock, BellRing, CalendarCheck, IdCard, UserPlus, Users, BarChart3, Bell, BookOpen, ChevronDown, FileSpreadsheet, KeyRound, ShieldCheck, Ticket, Inbox, LogOut, Megaphone, Menu as MenuIcon, Moon, PanelLeftClose, PanelLeftOpen, Settings, Smartphone, Sun, X } from "lucide-react";
 import { claimFollowups, WorkspaceProvider, useWorkspace } from "./workspace";
 import { MessageAlerts } from "./message-alerts";
 import { patch, useStore } from "@/lib/store";
 import { supabaseBrowser } from "@/lib/supabase/client";
-import { Avatar, cx, relTime, useNow } from "./ui";
+import { Avatar, cx, relTime, toggleTheme, Toaster, useNow, useTheme } from "./ui";
 import { formatPhone } from "@/lib/format";
 import type { AgentStatus } from "@/lib/types";
 import { modulesOf, type ModuleKey } from "@/lib/modules";
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <WorkspaceProvider>
-      <div className="relative flex h-dvh flex-col overflow-hidden">
-        <TopBar />
-        {/* No z-index here: modals/drawers inside pages must be able to cover the top bar. */}
-        <main className="relative min-h-0 flex-1">
-          <Gate>{children}</Gate>
-        </main>
+      <div className="relative flex h-dvh overflow-hidden tab:gap-4 tab:pt-4 tab:pl-5">
+        <Sidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <TopBar onMenu={() => setMenuOpen(true)} />
+          {/* No z-index here: modals/drawers inside pages must be able to cover the top bar. */}
+          <main className="relative min-h-0 flex-1">
+            <Gate>{children}</Gate>
+          </main>
+        </div>
+        {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} />}
         <FollowupBanner />
         <MessageAlerts />
+        <Toaster />
       </div>
     </WorkspaceProvider>
   );
@@ -37,7 +43,7 @@ function FollowupBanner() {
   if (!f) return null;
   const dismiss = () => patch((s) => (s.followups = null));
   return (
-    <div role="status" className="fixed right-4 bottom-4 z-50 w-[min(24rem,calc(100vw-2rem))] rounded-2xl bg-white p-4 shadow-2xl ring-1 ring-black/10">
+    <div role="status" className="fixed right-4 bottom-4 z-50 w-[min(24rem,calc(100vw-2rem))] rounded-2xl bg-card p-4 shadow-2xl ring-1 ring-black/10">
       <div className="flex items-start gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
           <Bell className="size-4" />
@@ -56,11 +62,11 @@ function FollowupBanner() {
                 dismiss();
                 router.push(f.claimed ? "/inbox?view=mine" : "/inbox?view=unassigned");
               }}
-              className="rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-700"
+              className="rounded-full bg-on px-3.5 py-1.5 text-xs font-medium text-onink hover:bg-on/85"
             >
               {f.claimed ? "Open my chats" : "Open queue"}
             </button>
-            <button onClick={dismiss} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-zinc-100">
+            <button onClick={dismiss} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-sunk">
               Later
             </button>
           </div>
@@ -118,7 +124,7 @@ function Gate({ children }: { children: ReactNode }) {
               : `${page.label} is available to ${page.superOnly ? "super admins" : page.adminsOnly ? "admins" : "supervisors and admins"}.`}{" "}
             Ask your admin if you need it.
           </p>
-          <Link href="/inbox" className="mt-5 inline-flex rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white">
+          <Link href="/inbox" className="mt-5 inline-flex rounded-full bg-on px-4 py-2 text-sm font-medium text-onink">
             Go to inbox
           </Link>
         </div>
@@ -133,8 +139,8 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="flex flex-wrap items-end gap-3 pb-4">
       <div>
-        <h1 className="text-[22px] leading-tight font-semibold tracking-tight sm:text-[28px]">{title}</h1>
-        {subtitle && <div className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">{subtitle}</div>}
+        <h1 className="text-[26px] leading-tight font-bold tracking-[-0.02em] sm:text-[30px]">{title}</h1>
+        {subtitle && <div className="mt-0.5 flex items-center gap-1.5 text-[14px] text-muted">{subtitle}</div>}
       </div>
       {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -157,72 +163,148 @@ const NAV = [
   { href: "/admin", label: "Admin", icon: ShieldCheck, superOnly: true },
 ] as ({ href: string; label: string; icon: typeof Inbox } & NavFlags)[];
 
-function TopBar() {
+/** Top row: menu + wordmark on phones; live status, alerts, theme and profile on the right. */
+function TopBar({ onMenu }: { onMenu: () => void }) {
   return (
-    <header className="relative z-30 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 pb-2 sm:px-6 sm:pt-4 sm:pb-3">
-      <Link href="/inbox" className="flex items-center" aria-label="Tuongee home">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="Tuongee" width={640} height={505} className="h-9 w-auto sm:h-10" />
+    <header className="relative z-30 flex items-center gap-2 px-3 pt-3 pb-2 tab:px-5 tab:pt-0 tab:pb-3">
+      <button onClick={onMenu} className="grid size-10 place-items-center rounded-full bg-card shadow-(--shadow) tab:hidden" aria-label="Open menu">
+        <MenuIcon className="size-5" />
+      </button>
+      <Link href="/inbox" className="text-[19px] font-bold tracking-[-0.02em] tab:hidden">
+        Tuongee
       </Link>
-      <div className="order-last flex w-full justify-center md:order-none md:w-auto md:flex-1">
-        <PillNav />
-      </div>
-      <div className="ml-auto flex items-center gap-2 md:ml-0">
+      <div className="ml-auto flex items-center gap-2">
         <LiveChip />
         <Notifications />
+        <ThemeButton />
         <ProfileMenu />
       </div>
     </header>
   );
 }
 
-function PillNav() {
+const SIDEBAR_KEY = "tuongee:sidebar";
+
+/** Left navigation card. Collapses to icons (choice remembered); always icons below 980px; hidden below 820px. */
+function Sidebar() {
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setCollapsed(localStorage.getItem(SIDEBAR_KEY) === "1"), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const toggle = () => {
+    setCollapsed((c) => {
+      localStorage.setItem(SIDEBAR_KEY, c ? "0" : "1");
+      return !c;
+    });
+  };
+  return (
+    <aside className={cx("card hidden shrink-0 flex-col self-start p-2.5 tab:flex", collapsed ? "w-[72px]" : "w-[72px] mid:w-[220px]")}>
+      <div className="flex h-12 items-center gap-2 px-2.5">
+        <Link href="/inbox" className={cx("text-[20px] font-bold tracking-[-0.02em]", collapsed ? "hidden" : "hidden mid:inline")}>
+          Tuongee
+        </Link>
+        <Link href="/inbox" className={cx("grid size-8 place-items-center rounded-full bg-on text-[15px] font-bold text-onink", !collapsed && "mid:hidden")} aria-label="Tuongee home">
+          T
+        </Link>
+      </div>
+      <NavList expanded={!collapsed} />
+      <button
+        onClick={toggle}
+        className="mt-2 hidden h-10 items-center gap-3 rounded-[14px] px-3.5 text-[14px] font-medium text-muted hover:bg-sunk hover:text-ink mid:flex"
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+      >
+        {collapsed ? <PanelLeftOpen className="size-[18px] shrink-0" /> : <PanelLeftClose className="size-[18px] shrink-0" />}
+        {!collapsed && <span>Collapse</span>}
+      </button>
+    </aside>
+  );
+}
+
+/** Phones: the sidebar opens as a drawer from the menu button. */
+function MobileMenu({ onClose }: { onClose: () => void }) {
   const pathname = usePathname();
+  const first = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== first.current) onClose();
+  }, [pathname, onClose]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[60] bg-black/30 tab:hidden" onClick={onClose}>
+      <aside className="card m-3 flex max-h-[calc(100dvh-24px)] w-[260px] flex-col overflow-y-auto p-2.5" onClick={(e) => e.stopPropagation()}>
+        <div className="flex h-12 items-center px-2.5">
+          <span className="text-[20px] font-bold tracking-[-0.02em]">Tuongee</span>
+          <button onClick={onClose} className="ml-auto grid size-10 place-items-center rounded-full hover:bg-sunk" aria-label="Close menu">
+            <X className="size-5" />
+          </button>
+        </div>
+        <NavList expanded forceLabels />
+      </aside>
+    </div>
+  );
+}
+
+function NavList({ expanded, forceLabels }: { expanded: boolean; forceLabels?: boolean }) {
+  const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
   const refs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  const [hl, setHl] = useState<{ y: number; h: number } | null>(null);
   const queue = useStore((s) => {
     let n = 0;
     for (const c of s.conversations.values()) if (c.status === "open" && !c.assignee_id) n++;
     return n;
   });
-
   const access = useAccess();
-  const { isManager } = access;
   const items = NAV.filter((n) => canSee(n, access));
-
   const active = items.find((n) => pathname.startsWith(n.href))?.href;
+  const itemKey = items.map((i) => i.href).join();
+
   useLayoutEffect(() => {
     const el = active ? refs.current[active] : null;
-    setPill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
-  }, [active, isManager]);
+    setHl(el ? { y: el.offsetTop, h: el.offsetHeight } : null);
+  }, [active, itemKey]);
 
+  const label = forceLabels ? "" : expanded ? "hidden mid:inline" : "hidden";
   return (
-    <nav className="relative flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full glass p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      {pill && (
-        <span
-          className="absolute top-1 bottom-1 rounded-full bg-surface shadow-sm ring-1 ring-black/5 transition-all duration-300 ease-out"
-          style={{ left: pill.left, width: pill.width }}
-        />
-      )}
-      {items.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          ref={(el) => {
-            refs.current[href] = el;
-          }}
-          className={cx(
-            "relative z-10 flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors",
-            active === href ? "text-ink" : "text-muted hover:text-ink",
-          )}
-        >
-          <Icon className="size-4" />
-          <span className="hidden md:inline">{label}</span>
-          {href === "/inbox" && queue > 0 && (
-            <span className="grid min-w-4.5 place-items-center rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-white">{queue}</span>
-          )}
-        </Link>
-      ))}
+    <nav ref={navRef} className="relative flex flex-col gap-0.5" aria-label="Main">
+      {hl && <span aria-hidden className="slide-hl absolute inset-x-0 top-0 rounded-[14px] bg-on" style={{ transform: `translateY(${hl.y}px)`, height: hl.h }} />}
+      {items.map(({ href, label: text, icon: Icon }) => {
+        const on = active === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            ref={(el) => {
+              refs.current[href] = el;
+            }}
+            aria-current={on ? "page" : undefined}
+            title={text}
+            className={cx(
+              "tab-label relative z-10 flex h-11 items-center gap-3 rounded-[14px] px-3.5 text-[15px] font-semibold",
+              on ? "text-onink" : "text-ink hover:bg-sunk",
+            )}
+          >
+            <span className="relative">
+              <Icon className="size-[18px] shrink-0" strokeWidth={1.75} />
+              {href === "/inbox" && queue > 0 && !forceLabels && (
+                <span className={cx("absolute -top-2 -right-2.5 min-w-4 rounded-full bg-unread px-1 text-center text-[10px] leading-4 font-bold text-white", expanded && "mid:hidden")}>
+                  {queue}
+                </span>
+              )}
+            </span>
+            <span className={cx("truncate", label)}>{text}</span>
+            {href === "/inbox" && queue > 0 && (
+              <span className={cx("ml-auto min-w-5 rounded-full bg-unread px-1.5 text-center text-[11px] leading-5 font-bold text-white", forceLabels ? "" : expanded ? "hidden mid:block" : "hidden")}>
+                {queue}
+              </span>
+            )}
+          </Link>
+        );
+      })}
     </nav>
   );
 }
@@ -230,13 +312,24 @@ function PillNav() {
 function LiveChip() {
   const connected = useStore((s) => s.connected);
   return (
-    <span
-      title={connected ? "Realtime connected" : "Reconnecting…"}
-      className="hidden items-center gap-1.5 rounded-full glass px-2.5 py-1.5 text-xs font-medium text-muted sm:flex"
-    >
-      <Radio className={cx("size-3.5", connected ? "text-accent" : "animate-pulse text-warn")} />
-      {connected ? "Live" : "Reconnecting"}
+    <span title={connected ? "Realtime connected" : "Reconnecting…"} className="hidden items-center gap-2 px-2 text-[14px] font-semibold sm:flex">
+      <span className={cx("live-dot size-2 rounded-full", connected ? "bg-live" : "bg-warn")} />
+      <span className={connected ? "text-[var(--st-ok-ink)]" : "text-warn"}>{connected ? "Live" : "Reconnecting"}</span>
     </span>
+  );
+}
+
+function ThemeButton() {
+  const theme = useTheme();
+  return (
+    <button
+      onClick={(e) => toggleTheme(e)}
+      className="grid size-10 place-items-center rounded-full bg-card shadow-(--shadow) hover:text-ink"
+      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      title={theme === "dark" ? "Light theme" : "Dark theme"}
+    >
+      {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+    </button>
   );
 }
 
@@ -317,7 +410,8 @@ function Notifications() {
           setOpen((o) => !o);
           if (!open && unread) void markRead();
         }}
-        className="relative grid size-9 place-items-center rounded-full glass text-muted transition hover:text-ink"
+        className="relative grid size-10 place-items-center rounded-full bg-card text-muted shadow-(--shadow) hover:text-ink"
+        aria-label="Alerts and chats waiting for you"
         title="Reminders and chats waiting for you"
       >
         <Bell className="size-4" />
@@ -364,7 +458,7 @@ function Notifications() {
         </div>
       )}
       {toast && (
-        <div role="alert" className="fixed top-4 right-4 z-70 w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-white p-3.5 shadow-2xl ring-1 ring-black/10">
+        <div role="alert" className="fixed top-4 right-4 z-70 w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-card p-3.5 shadow-2xl ring-1 ring-black/10">
           <div className="flex items-start gap-2.5">
             <span className={cx("grid size-8 shrink-0 place-items-center rounded-full", toast.kind === "assigned" ? "bg-sky-50 text-sky-700" : toast.kind === "reminder_supervisor" ? "bg-red-50 text-danger" : "bg-amber-50 text-amber-700")}>
               {toast.kind === "assigned" ? <UserPlus className="size-4" /> : <AlarmClock className="size-4" />}
@@ -373,10 +467,10 @@ function Notifications() {
               <div className="text-sm font-semibold leading-snug">{toast.title}</div>
               {toast.body && <div className="mt-0.5 truncate text-xs text-muted">{toast.body}</div>}
               <div className="mt-2 flex gap-2">
-                <button onClick={() => go(toast.conversation_id, toast.kind)} className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-medium text-white">
+                <button onClick={() => go(toast.conversation_id, toast.kind)} className="rounded-full bg-on px-3 py-1 text-xs font-medium text-onink">
                   {toast.kind === "agenda" ? "Open appointments" : "Open chat"}
                 </button>
-                <button onClick={() => setToast(null)} className="rounded-full px-2.5 py-1 text-xs font-medium text-muted hover:bg-zinc-100">
+                <button onClick={() => setToast(null)} className="rounded-full px-2.5 py-1 text-xs font-medium text-muted hover:bg-sunk">
                   Dismiss
                 </button>
               </div>
@@ -414,14 +508,15 @@ function ProfileMenu() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full glass py-1 pr-2.5 pl-1 transition"
+        className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-card"
+        aria-label="Your status and account"
       >
-        <Avatar name={me.full_name} size={30} online={me.status === "online"} />
+        <Avatar name={me.full_name} size={40} color="var(--on)" online={me.status === "online"} />
         <span className="hidden text-left leading-tight lg:block">
-          <span className="block text-[13px] font-semibold">{me.full_name}</span>
-          <span className="flex items-center gap-1 text-[11px] text-muted">
+          <span className="block text-[15px] font-bold">{me.full_name}</span>
+          <span className="flex items-center gap-1 text-[12px] text-[var(--st-ok-ink)]">
             <span className={cx("size-1.5 rounded-full", current.dot)} /> {me.status}
-            {me.is_platform_admin ? " · admin" : roles ? ` · ${roles} tenant${roles > 1 ? "s" : ""}` : ""}
+            {me.is_platform_admin ? ", admin" : roles ? `, ${roles} tenant${roles > 1 ? "s" : ""}` : ""}
           </span>
         </span>
         <ChevronDown className="size-3.5 text-muted" />

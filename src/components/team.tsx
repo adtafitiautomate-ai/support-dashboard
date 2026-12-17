@@ -21,7 +21,7 @@ type Member = {
   last_sign_in_at: string | null;
 };
 
-const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
 const ROLE_HELP: Record<MemberRole, string> = {
   agent: "Agent: handles chats and tickets",
   supervisor: "Supervisor: + insights, reports, knowledge",
@@ -93,7 +93,7 @@ export function TeamView() {
                 ))}
               </select>
             )}
-            <button onClick={() => setAdding(true)} className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 hover:bg-zinc-50">
+            <button onClick={() => setAdding(true)} className="flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 hover:bg-sunk">
               <UserPlus className="size-4" /> Add member
             </button>
           </>
@@ -109,7 +109,7 @@ export function TeamView() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
-              <thead className="bg-white/70 text-left text-muted">
+              <thead className="bg-card/70 text-left text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Member</th>
                   <th className="px-4 py-2.5 font-medium">Role</th>
@@ -146,7 +146,7 @@ export function TeamView() {
                           value={m.role}
                           disabled={locked || busy === m.id}
                           onChange={(e) => act(m.id, { action: "set_role", role: e.target.value })}
-                          className="rounded-lg border border-line bg-white px-2 py-1 text-xs disabled:opacity-60"
+                          className="rounded-lg border border-line bg-card px-2 py-1 text-xs disabled:opacity-60"
                         >
                           {(["agent", "supervisor", "admin"] as const).map((r) => (
                             <option key={r} value={r}>
@@ -163,7 +163,7 @@ export function TeamView() {
                             <button
                               disabled={busy === m.id}
                               onClick={() => setEditingEmail(m)}
-                              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-white hover:text-ink"
+                              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-card hover:text-ink"
                             >
                               <Mail className="size-3.5" /> {m.contact_email ? "Email" : "Add email"}
                             </button>
@@ -175,14 +175,14 @@ export function TeamView() {
                                 const r = await act(m.id, { action: "reset_password" });
                                 if (r?.password) setSecret({ login: displayLogin(m.email), password: r.password, title: `New password for ${m.full_name}`, delivery: r });
                               }}
-                              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-white hover:text-ink"
+                              className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-card hover:text-ink"
                             >
                               <KeyRound className="size-3.5" /> Reset password
                             </button>
                             <button
                               disabled={busy === m.id}
                               onClick={() => act(m.id, { action: "set_disabled", disabled: !m.disabled })}
-                              className={cx("rounded-lg px-2 py-1 text-xs hover:bg-white", m.disabled ? "text-ink" : "text-danger")}
+                              className={cx("rounded-lg px-2 py-1 text-xs hover:bg-card", m.disabled ? "text-ink" : "text-danger")}
                             >
                               {m.disabled ? "Enable" : "Disable"}
                             </button>
@@ -205,11 +205,11 @@ export function TeamView() {
                                   </button>
                                 </span>
                               ) : (
-                                <button disabled={busy === m.id} onClick={() => setConfirmDelete(m.id)} className="rounded-lg px-2 py-1 text-xs font-medium text-danger hover:bg-white">
+                                <button disabled={busy === m.id} onClick={() => setConfirmDelete(m.id)} className="rounded-lg px-2 py-1 text-xs font-medium text-danger hover:bg-card">
                                   Delete
                                 </button>
                               ))}
-                            <button disabled={busy === m.id} onClick={() => act(m.id, { action: "remove" })} className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-white hover:text-danger">
+                            <button disabled={busy === m.id} onClick={() => act(m.id, { action: "remove" })} className="rounded-lg px-2 py-1 text-xs text-muted hover:bg-card hover:text-danger">
                               Remove from team
                             </button>
                               </>
@@ -270,7 +270,7 @@ export function TeamView() {
 function Shell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return createPortal(
     <div className="fixed inset-0 z-60 grid place-items-center bg-black/25 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+      <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-3xl bg-card p-6 shadow-2xl">
         <div className="mb-4 flex items-center">
           <h2 className="text-lg font-semibold">{title}</h2>
           <button onClick={onClose} className="ml-auto text-muted hover:text-ink" aria-label="Close">
@@ -341,7 +341,7 @@ function AddMember({ mvnoId, mvnoName, onClose, onCreated }: { mvnoId: string; m
           <input type="text" minLength={10} className={field} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} placeholder="Leave empty to generate a strong one" />
         </label>
         {error && <p className="text-sm text-danger">{error}</p>}
-        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white disabled:opacity-60">
+        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-on py-2.5 text-sm font-medium text-onink disabled:opacity-60">
           {busy && <Loader2 className="size-4 animate-spin" />} Create login & email details
         </button>
       </form>
@@ -356,13 +356,13 @@ function Secret({ login, password, title, delivery, onClose }: { login: string; 
     <Shell title={title} onClose={onClose}>
       <DeliveryNote d={delivery} />
       <p className="mb-3 text-sm text-muted">The password is shown only once here; they can change it from their profile menu.</p>
-      <pre className="rounded-xl bg-zinc-50 p-3 font-mono text-[13px] whitespace-pre-wrap ring-1 ring-black/5">{text}</pre>
+      <pre className="rounded-xl bg-sunk p-3 font-mono text-[13px] whitespace-pre-wrap ring-1 ring-black/5">{text}</pre>
       <button
         onClick={async () => {
           await navigator.clipboard.writeText(text);
           setCopied(true);
         }}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-on py-2.5 text-sm font-medium text-onink"
       >
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />} {copied ? "Copied" : "Copy credentials"}
       </button>
@@ -406,17 +406,17 @@ function EmailDialog({ name, current, onClose, onSave }: { name: string; current
             setBusy(false);
           }
         }}
-        className="w-full max-w-sm space-y-3 rounded-3xl bg-white p-6 shadow-2xl"
+        className="w-full max-w-sm space-y-3 rounded-3xl bg-card p-6 shadow-2xl"
       >
         <h2 className="text-lg font-semibold">Email for {name}</h2>
         <p className="text-sm text-muted">Login details and password resets are sent here.</p>
         <input type="email" required autoFocus className={field} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
         {error && <p className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-medium text-muted hover:bg-zinc-100">
+          <button type="button" onClick={onClose} className="rounded-xl px-4 py-2 text-sm font-medium text-muted hover:bg-sunk">
             Cancel
           </button>
-          <button disabled={busy} className="flex items-center gap-2 rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">
+          <button disabled={busy} className="flex items-center gap-2 rounded-xl bg-on px-4 py-2 text-sm font-medium text-onink disabled:opacity-60">
             {busy && <Loader2 className="size-4 animate-spin" />} Save
           </button>
         </div>

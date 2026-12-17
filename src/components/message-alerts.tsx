@@ -171,7 +171,7 @@ export function MessageAlerts() {
   return (
     <div className="fixed bottom-4 left-4 z-60 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2" aria-live="polite">
       {alerts.map((a) => (
-        <div key={a.conversationId} role="alert" className="rounded-2xl bg-white p-3.5 shadow-2xl ring-1 ring-black/10">
+        <div key={a.conversationId} role="alert" className="rounded-2xl bg-card p-3.5 shadow-2xl ring-1 ring-black/10">
           <div className="flex items-start gap-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-700">
               <MessageCircle className="size-4" />
@@ -184,15 +184,15 @@ export function MessageAlerts() {
               {a.tenant && <div className="text-[11px] text-muted">{a.tenant}</div>}
               <div className="mt-0.5 line-clamp-2 text-xs text-muted">{a.preview}</div>
             </button>
-            <button onClick={() => dismiss(a.conversationId)} className="rounded-full p-1 text-muted hover:bg-zinc-100" title="Dismiss">
+            <button onClick={() => dismiss(a.conversationId)} className="rounded-full p-1 text-muted hover:bg-sunk" title="Dismiss">
               <X className="size-3.5" />
             </button>
           </div>
           <div className="mt-2 flex items-center gap-2 pl-10.5">
-            <button onClick={() => open(a.conversationId)} className="rounded-full bg-zinc-900 px-3 py-1 text-xs font-medium text-white hover:bg-zinc-700">
+            <button onClick={() => open(a.conversationId)} className="rounded-full bg-on px-3 py-1 text-xs font-medium text-onink hover:bg-on/85">
               Open chat
             </button>
-            <button onClick={toggleSound} className="rounded-full p-1.5 text-muted hover:bg-zinc-100" title={sound ? "Mute alert sound" : "Turn alert sound on"}>
+            <button onClick={toggleSound} className="rounded-full p-1.5 text-muted hover:bg-sunk" title={sound ? "Mute alert sound" : "Turn alert sound on"}>
               {sound ? <BellRing className="size-3.5" /> : <BellOff className="size-3.5" />}
             </button>
             {perm === "default" && (

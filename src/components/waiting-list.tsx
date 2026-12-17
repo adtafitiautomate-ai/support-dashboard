@@ -116,7 +116,7 @@ export function WaitingListView() {
               {isManager && (
                 <a
                   href={`/api/waiting-list?${new URLSearchParams({ mvno: mvnoId, status: filter, q, format: "csv" })}`}
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 transition hover:bg-zinc-50"
+                  className="flex items-center gap-2 rounded-full bg-card px-4 py-2 text-sm font-medium shadow-md ring-1 ring-black/10 transition hover:bg-sunk"
                 >
                   <Download className="size-4" /> Export CSV
                 </a>
@@ -131,13 +131,13 @@ export function WaitingListView() {
           <div className="mb-4 flex flex-wrap gap-2">
             <Link
               href={`/audience?${new URLSearchParams({ mvno: mvnoId, campaign: "id_untold" })}`}
-              className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium", counts.arrived ? "bg-zinc-900 text-white" : "pointer-events-none bg-zinc-100 text-muted")}
+              className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium", counts.arrived ? "bg-on text-onink" : "pointer-events-none bg-sunk text-muted")}
             >
               <Send className="size-3.5" /> Message the {counts.arrived} whose ID arrived
             </Link>
             <Link
               href={`/audience?${new URLSearchParams({ mvno: mvnoId, campaign: "waiting" })}`}
-              className={cx("flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-[13px] font-medium ring-1 ring-black/10 hover:bg-zinc-50", !counts.waiting && "pointer-events-none opacity-50")}
+              className={cx("flex items-center gap-1.5 rounded-full bg-card px-3.5 py-2 text-[13px] font-medium ring-1 ring-black/10 hover:bg-sunk", !counts.waiting && "pointer-events-none opacity-50")}
             >
               <Send className="size-3.5" /> Message everyone still waiting
             </Link>
@@ -145,18 +145,18 @@ export function WaitingListView() {
         )}
 
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <div className="inline-flex flex-wrap rounded-full bg-white/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
+          <div className="inline-flex flex-wrap rounded-full bg-card/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
             {filters.map(([id, label, n]) => (
               <button
                 key={id}
                 onClick={() => (setFilter(id), setPage(0), setPicked(new Set()))}
-                className={cx("rounded-full px-3 py-1.5", filter === id ? "bg-zinc-900 text-white" : "text-muted hover:text-ink")}
+                className={cx("rounded-full px-3 py-1.5", filter === id ? "bg-on text-onink" : "text-muted hover:text-ink")}
               >
                 {label} <span className="tabular-nums opacity-70">{n}</span>
               </button>
             ))}
           </div>
-          <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full bg-white px-3 ring-1 ring-black/10">
+          <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full bg-card px-3 ring-1 ring-black/10">
             <Search className="size-4 text-muted" />
             <input value={q} onChange={(e) => (setQ(e.target.value), setPage(0))} placeholder="Search a name or number" className="h-9 flex-1 bg-transparent text-sm outline-none" />
           </div>
@@ -204,7 +204,7 @@ export function WaitingListView() {
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.id} className={cx("border-b border-line/60 last:border-0", picked.has(r.id) && "bg-zinc-50")}>
+                    <tr key={r.id} className={cx("border-b border-line/60 last:border-0", picked.has(r.id) && "bg-sunk")}>
                       {isManager && (
                         <td className="py-2.5 pl-4">
                           <input
@@ -248,7 +248,7 @@ export function WaitingListView() {
                       </td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">
                         {r.conversation_id && (
-                          <Link href={`/inbox?c=${r.conversation_id}`} title="Open the chat" className="inline-grid size-8 place-items-center rounded-full text-muted hover:bg-zinc-100 hover:text-ink">
+                          <Link href={`/inbox?c=${r.conversation_id}`} title="Open the chat" className="inline-grid size-8 place-items-center rounded-full text-muted hover:bg-sunk hover:text-ink">
                             <MessageSquareText className="size-4" />
                           </Link>
                         )}

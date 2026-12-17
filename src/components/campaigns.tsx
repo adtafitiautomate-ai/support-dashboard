@@ -34,7 +34,7 @@ type Campaign = {
   stats: Stats | null;
 };
 
-const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
 
 /** Campaign history + builder for one tenant. */
 export function CampaignsPanel({
@@ -100,9 +100,9 @@ export function CampaignsPanel({
         ) : (
           <button
             onClick={() => setBuilding(true)}
-            className="card flex w-full items-center gap-3 p-4 text-left transition hover:bg-white/80"
+            className="card flex w-full items-center gap-3 p-4 text-left transition hover:bg-card/80"
           >
-            <span className="grid size-10 place-items-center rounded-full bg-zinc-900 text-white">
+            <span className="grid size-10 place-items-center rounded-full bg-on text-onink">
               <Plus className="size-5" />
             </span>
             <span>
@@ -144,7 +144,7 @@ function CampaignRow({ c, now, canSend, onChanged }: { c: Campaign; now: number;
   const pct = (n: number) => (s.total ? Math.round((n / s.total) * 100) : 0);
 
   return (
-    <li className="rounded-2xl bg-white/60 p-3 ring-1 ring-black/5 sm:p-4">
+    <li className="rounded-2xl bg-card/60 p-3 ring-1 ring-black/5 sm:p-4">
       <div className="flex flex-wrap items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5 font-medium">
@@ -175,7 +175,7 @@ function CampaignRow({ c, now, canSend, onChanged }: { c: Campaign; now: number;
       </div>
 
       {/* Progress: delivered + read, sent, failed */}
-      <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-zinc-100">
+      <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-sunk">
         <div className="bg-emerald-500" style={{ width: `${pct(s.read)}%` }} />
         <div className="bg-emerald-300" style={{ width: `${pct(s.delivered)}%` }} />
         <div className="bg-sky-300" style={{ width: `${pct(s.sent)}%` }} />
@@ -223,7 +223,7 @@ function CampaignRow({ c, now, canSend, onChanged }: { c: Campaign; now: number;
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "red" }) {
   return (
-    <div className="rounded-xl bg-zinc-50 px-2 py-1.5">
+    <div className="rounded-xl bg-sunk px-2 py-1.5">
       <div className={cx("text-base font-semibold tabular-nums", tone === "red" && "text-danger")}>{value.toLocaleString()}</div>
       <div className="text-[11px] text-muted">{label}</div>
     </div>
@@ -390,7 +390,7 @@ function CampaignBuilder({
       <div className="mb-4 flex items-center gap-2">
         <Megaphone className="size-4 text-muted" />
         <h3 className="font-semibold">New campaign</h3>
-        <button onClick={onClose} className="ml-auto grid size-8 place-items-center rounded-full text-muted hover:bg-zinc-100" aria-label="Close">
+        <button onClick={onClose} className="ml-auto grid size-8 place-items-center rounded-full text-muted hover:bg-sunk" aria-label="Close">
           <X className="size-4" />
         </button>
       </div>
@@ -463,22 +463,22 @@ function CampaignBuilder({
                   <div>
                     <span className="mb-1 block text-xs font-medium text-muted">Header {headerKind}</span>
                     {media ? (
-                      <div className="flex items-center gap-2.5 rounded-xl bg-zinc-50 p-2 ring-1 ring-black/5">
+                      <div className="flex items-center gap-2.5 rounded-xl bg-sunk p-2 ring-1 ring-black/5">
                         {media.preview ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={media.preview} alt="" className="size-12 rounded-lg object-cover" />
                         ) : (
-                          <span className="grid size-12 place-items-center rounded-lg bg-white">
+                          <span className="grid size-12 place-items-center rounded-lg bg-card">
                             <ImageIcon className="size-5 text-muted" />
                           </span>
                         )}
                         <span className="min-w-0 flex-1 truncate text-sm">{media.name}</span>
-                        <button onClick={() => setMedia(null)} className="grid size-7 place-items-center rounded-full text-muted hover:bg-white" aria-label="Remove">
+                        <button onClick={() => setMedia(null)} className="grid size-7 place-items-center rounded-full text-muted hover:bg-card" aria-label="Remove">
                           <X className="size-4" />
                         </button>
                       </div>
                     ) : (
-                      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line px-3 py-4 text-sm text-muted hover:border-black/20">
+                      <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line px-3 py-4 text-sm text-muted hover:border-ink/20">
                         {uploading ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
                         Upload {headerKind === "image" ? "an image (JPG/PNG, max 5 MB)" : headerKind === "video" ? "a video (MP4, max 16 MB)" : "a document (PDF…)"}
                         <input
@@ -598,41 +598,41 @@ function CampaignBuilder({
           <div className="rounded-2xl bg-[#efeae2] p-3">
             {kind === "text" ? (
               text.trim() ? (
-                <div className="max-w-[260px] rounded-xl rounded-tl-sm bg-white px-3 py-2 text-[13px] whitespace-pre-wrap shadow-sm">
+                <div className="max-w-[260px] rounded-xl rounded-tl-sm bg-card px-3 py-2 text-[13px] whitespace-pre-wrap shadow-sm">
                   {text.trim()}
-                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-zinc-400">
+                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-muted">
                     now <CheckCheck className="size-3 text-sky-500" />
                   </div>
                 </div>
               ) : (
-                <p className="py-10 text-center text-xs text-zinc-500">Type the message to see the preview</p>
+                <p className="py-10 text-center text-xs text-muted">Type the message to see the preview</p>
               )
             ) : preview ? (
-              <div className="max-w-[260px] rounded-xl rounded-tl-sm bg-white p-1.5 text-[13px] shadow-sm">
+              <div className="max-w-[260px] rounded-xl rounded-tl-sm bg-card p-1.5 text-[13px] shadow-sm">
                 {headerKind &&
                   (media?.preview ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={media.preview} alt="" className="mb-1 max-h-40 w-full rounded-lg object-cover" />
                   ) : (
-                    <div className="mb-1 grid h-28 place-items-center rounded-lg bg-zinc-100 text-xs text-muted">{headerKind}</div>
+                    <div className="mb-1 grid h-28 place-items-center rounded-lg bg-sunk text-xs text-muted">{headerKind}</div>
                   ))}
                 <div className="px-1.5 pb-1">
                   {preview.header && <div className="mb-1 font-semibold">{preview.header}</div>}
                   <div className="whitespace-pre-wrap">{preview.body}</div>
-                  {preview.footer && <div className="mt-1 text-[11px] text-zinc-500">{preview.footer}</div>}
-                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-zinc-400">
+                  {preview.footer && <div className="mt-1 text-[11px] text-muted">{preview.footer}</div>}
+                  <div className="mt-1 flex items-center justify-end gap-1 text-[10px] text-muted">
                     now <CheckCheck className="size-3 text-sky-500" />
                   </div>
                 </div>
                 {t!.buttons.map((b) => (
-                  <div key={b.index} className="flex items-center justify-center gap-1.5 border-t border-zinc-100 py-2 text-[13px] font-medium text-sky-600">
+                  <div key={b.index} className="flex items-center justify-center gap-1.5 border-t border-line py-2 text-[13px] font-medium text-sky-600">
                     {b.type === "URL" ? <ExternalLink className="size-3.5" /> : b.type === "PHONE_NUMBER" ? <Phone className="size-3.5" /> : <Reply className="size-3.5" />}
                     {b.text}
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="py-10 text-center text-xs text-zinc-500">Choose a template to see the preview</p>
+              <p className="py-10 text-center text-xs text-muted">Choose a template to see the preview</p>
             )}
           </div>
         </div>
@@ -657,11 +657,11 @@ function CampaignBuilder({
             <button
               onClick={send}
               disabled={busy}
-              className="flex items-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+              className="flex items-center gap-2 rounded-full bg-on px-4 py-2 text-sm font-medium text-onink disabled:opacity-60"
             >
               {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Yes, send
             </button>
-            <button onClick={() => setConfirming(false)} className="rounded-full px-3 py-2 text-sm font-medium text-muted hover:bg-zinc-100">
+            <button onClick={() => setConfirming(false)} className="rounded-full px-3 py-2 text-sm font-medium text-muted hover:bg-sunk">
               Back
             </button>
           </>
@@ -670,7 +670,7 @@ function CampaignBuilder({
             <button
               onClick={() => setConfirming(true)}
               disabled={!!missing}
-              className="flex items-center gap-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40"
+              className="flex items-center gap-2 rounded-full bg-on px-4 py-2 text-sm font-medium text-onink disabled:opacity-40"
             >
               <Users className="size-4" /> Review & send to {reachable.toLocaleString()}
             </button>
@@ -686,7 +686,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   return (
     <div>
       <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
-        <span className="grid size-5 place-items-center rounded-full bg-zinc-900 text-[11px] text-white">{n}</span>
+        <span className="grid size-5 place-items-center rounded-full bg-on text-[11px] text-onink">{n}</span>
         {title}
       </div>
       {children}
@@ -700,10 +700,10 @@ function Choice({ on, disabled, onClick, title, sub }: { on: boolean; disabled?:
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={cx("rounded-xl p-3 text-left ring-1 transition disabled:opacity-50", on ? "bg-zinc-900 text-white ring-zinc-900" : "bg-white ring-black/10 hover:bg-zinc-50")}
+      className={cx("rounded-xl p-3 text-left ring-1 transition disabled:opacity-50", on ? "bg-on text-onink ring-on" : "bg-card ring-black/10 hover:bg-sunk")}
     >
       <div className="text-sm font-medium">{title}</div>
-      <div className={cx("text-xs", on ? "text-white/70" : "text-muted")}>{sub}</div>
+      <div className={cx("text-xs", on ? "text-onink/70" : "text-muted")}>{sub}</div>
     </button>
   );
 }

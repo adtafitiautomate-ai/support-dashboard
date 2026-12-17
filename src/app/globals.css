@@ -1,36 +1,107 @@
 @import "tailwindcss";
 
-/* Light-only design: `dark:` utilities apply only under an explicit .dark class (never set). */
+/* Dark mode: `dark:` utilities follow the theme toggle (html[data-theme="dark"] also gets .dark). */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Calm, near-monochrome palette. Colour is reserved for status. */
 :root {
   color-scheme: light;
-  --canvas: #f4f5f5;
-  --surface: #ffffff; /* solid white: menus, inputs, popovers */
-  --surface-2: rgb(255 255 255 / 0.55); /* foggy tiles inside cards */
-  --line: rgb(15 23 20 / 0.08);
-  --ink: #0d1110;
-  --muted: #5f6665;
-  --accent: #16a06b; /* only for send + live/online signals */
-  --accent-soft: rgb(255 255 255 / 0.8); /* selected rows: brighter fog, no tint */
-  --bubble-in: rgb(255 255 255 / 0.92);
-  --bubble-out: #eef1f4;
-  --bubble-note: #fff6d6;
+  --bg: #eceee8; /* page ground */
+  --card: #f8f9f6; /* cards, panels, inputs on ground */
+  --sunk: #eef0eb; /* inset areas: segmented controls, bot bubbles, tags */
+  --ink: #0d0f0e;
+  --mute: #545c57;
+  --line: #dcdfd8;
+  --on: #0d0f0e; /* the one solid element: selected pill, primary button, agent bubble */
+  --onink: #ffffff;
+  --pill: #ffffff; /* sliding highlight inside a --sunk control */
+  --note: #f7eecb;
+  --noteink: #5a4400;
+
+  /* Status (background / text) */
+  --st-bot: #ece6fb;
+  --st-bot-ink: #4b2a9a;
+  --st-ok: #e1f1e7;
+  --st-ok-ink: #1c6b43;
+  --st-warn: #fde9d4;
+  --st-warn-ink: #8a4a0b;
+  --st-neutral: #e6e8e4;
+  --st-neutral-ink: #3f4642;
+  --st-bad: #fbe3e0;
+  --st-bad-ink: #9b2c23;
+
+  --unread: #c93a2f;
+  --live: #2fa866;
+  --switch-on: #1c6b43;
+  --priority: #b2560e;
+
+  /* Older names used across pages, mapped onto the palette above. */
+  --canvas: var(--bg);
+  --surface: var(--card);
+  --surface-2: var(--sunk);
+  --muted: var(--mute);
+  --accent: #1c6b43;
+  --accent-soft: var(--sunk);
+  --bubble-in: var(--card);
+  --bubble-out: var(--sunk);
+  --bubble-note: var(--note);
   --chat-bg: transparent;
-  --danger: #d92d20;
-  --warn: #c76a00;
-  --shadow: 0 1px 2px rgb(16 24 20 / 0.05), 0 12px 32px -16px rgb(16 24 20 / 0.25);
-  /* Veil over the photo: light enough to see it, strong enough for page titles. */
-  --veil-top: rgb(255 255 255 / 0.4);
-  --veil-bottom: rgb(255 255 255 / 0.6);
+  --danger: #c93a2f;
+  --warn: #b2560e;
+  --shadow: 0 6px 20px rgb(0 0 0 / 0.06);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e100f;
+  --card: #191c1a;
+  --sunk: #222623;
+  --ink: #f1f3ef;
+  --mute: #a6ada8;
+  --line: #2f3431;
+  --on: #f1f3ef;
+  --onink: #0d0f0e;
+  --pill: #323834;
+  --note: #3a3220;
+  --noteink: #f1dc9c;
+
+  --st-bot: #2c2447;
+  --st-bot-ink: #cbb8ff;
+  --st-ok: #173226;
+  --st-ok-ink: #8fdcb0;
+  --st-warn: #3b2a17;
+  --st-warn-ink: #f4be86;
+  --st-neutral: #2a2e2b;
+  --st-neutral-ink: #c4cac6;
+  --st-bad: #3d1f1c;
+  --st-bad-ink: #f5aaa2;
+
+  --accent: #6fcf97;
+  --danger: #e2574c;
+  --warn: #e58f45;
+  --priority: #e58f45;
+  --shadow: 0 6px 20px rgb(0 0 0 / 0.35);
 }
 
 @theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-on: var(--on);
+  --color-onink: var(--onink);
+  --color-pill: var(--pill);
+  --color-note: var(--note);
+  --color-noteink: var(--noteink);
+  --color-unread: var(--unread);
+  --color-live: var(--live);
+  --color-priority: var(--priority);
+
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --color-line: var(--line);
-  --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
@@ -40,8 +111,16 @@
   --color-chat: var(--chat-bg);
   --color-danger: var(--danger);
   --color-warn: var(--warn);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Layout breakpoints from the handoff: 820 (phone), 980 (sidebar icons), 1180 (profile drawer). */
+@theme {
+  --breakpoint-tab: 820px;
+  --breakpoint-mid: 980px;
+  --breakpoint-wide: 1180px;
 }
 
 html,
@@ -50,53 +129,107 @@ body {
 }
 
 body {
-  background:
-    linear-gradient(180deg, var(--veil-top) 0%, var(--veil-bottom) 100%),
-    url(/backdrop.webp) center / cover no-repeat fixed,
-    var(--canvas);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.45;
 }
 
-/* Frosted white glass: the main panels. */
+/* Cards: pale, large radius, soft shadow, no border. */
 .card {
-  background: rgb(255 255 255 / 0.62);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid rgb(255 255 255 / 0.7);
-  border-radius: 1.25rem;
+  background: var(--card);
+  border-radius: 24px;
   box-shadow: var(--shadow);
 }
 
-/* Lighter glass for bars and pill tracks sitting directly on the photo. */
+/* Bars and pill tracks sitting on the ground. */
 .glass {
-  background: rgb(255 255 255 / 0.55);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-  outline: 1px solid rgb(255 255 255 / 0.7);
+  background: var(--card);
+  box-shadow: var(--shadow);
 }
+
+/* Status badges and banners */
+.st-bot { background: var(--st-bot); color: var(--st-bot-ink); }
+.st-ok { background: var(--st-ok); color: var(--st-ok-ink); }
+.st-warn { background: var(--st-warn); color: var(--st-warn-ink); }
+.st-neutral { background: var(--st-neutral); color: var(--st-neutral-ink); }
+.st-bad { background: var(--st-bad); color: var(--st-bad-ink); }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(15 23 20 / 0.15) transparent;
+  scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
 }
 
 .chat-wallpaper {
   background-color: var(--chat-bg);
 }
 
-@keyframes pulse-dot {
-  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
-  40% { opacity: 1; transform: translateY(-2px); }
+/* ------------------------------------------------------------------ motion */
+:root {
+  --ease-slide: cubic-bezier(0.3, 0.8, 0.3, 1);
 }
-.typing-dot { animation: pulse-dot 1.2s infinite ease-in-out; }
+
+/* Sliding highlights (segmented controls, sidebar). */
+.slide-hl {
+  transition:
+    transform 250ms var(--ease-slide),
+    width 250ms var(--ease-slide),
+    height 250ms var(--ease-slide);
+}
+.tab-label {
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.msg-in { animation: msg-in 180ms ease-out; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+.toast-in { animation: toast-in 300ms cubic-bezier(0.3, 0.9, 0.3, 1.2); }
+
+@keyframes live-pulse {
+  50% { opacity: 0.35; }
+}
+.live-dot { animation: live-pulse 1.6s ease-in-out infinite; }
+
+@keyframes blink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.typing-dot { animation: blink 1s ease infinite; }
 .typing-dot:nth-child(2) { animation-delay: 0.15s; }
 .typing-dot:nth-child(3) { animation-delay: 0.3s; }
 
+@keyframes spin-once {
+  to { transform: rotate(360deg); }
+}
+.spin-once { animation: spin-once 600ms ease-in-out; }
+
+/* Theme switch: the new theme grows as a circle from the click point. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: reveal 0.6s ease-in-out; }
+@keyframes reveal {
+  from { clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); }
+  to { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+}
+
+/* Everything looks finished without motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  ::view-transition-new(root) { animation: none; }
+}
+
 @media print {
   body { background: #fff; }
-  .card, .glass { backdrop-filter: none; background: #fff; box-shadow: none; border-color: #ddd; }
+  .card, .glass { background: #fff; box-shadow: none; }
   .no-print { display: none !important; }
 }

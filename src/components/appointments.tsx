@@ -27,7 +27,7 @@ type Appt = {
 };
 type View = "requested" | "upcoming" | "past";
 
-const field = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+const field = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
 const STATUS: Record<Appt["status"], { label: string; tone: "amber" | "green" | "blue" | "red" | "neutral" }> = {
   requested: { label: "Requested", tone: "amber" },
   confirmed: { label: "Confirmed", tone: "blue" },
@@ -105,7 +105,7 @@ export function AppointmentsView() {
           }
         />
 
-        <div className="mb-4 inline-flex rounded-full bg-white/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
+        <div className="mb-4 inline-flex rounded-full bg-card/70 p-1 text-[13px] font-medium ring-1 ring-black/5">
           {(
             [
               ["requested", "Requests", data?.counts.requested],
@@ -113,9 +113,9 @@ export function AppointmentsView() {
               ["past", "Past", undefined],
             ] as const
           ).map(([v, label, n]) => (
-            <button key={v} onClick={() => setView(v)} className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-1.5", view === v ? "bg-zinc-900 text-white" : "text-muted hover:text-ink")}>
+            <button key={v} onClick={() => setView(v)} className={cx("flex items-center gap-1.5 rounded-full px-3.5 py-1.5", view === v ? "bg-on text-onink" : "text-muted hover:text-ink")}>
               {label}
-              {!!n && <span className={cx("rounded-full px-1.5 text-[11px]", view === v ? "bg-white/20" : "bg-zinc-100")}>{n}</span>}
+              {!!n && <span className={cx("rounded-full px-1.5 text-[11px]", view === v ? "bg-card/20" : "bg-sunk")}>{n}</span>}
             </button>
           ))}
         </div>
@@ -201,16 +201,16 @@ function ApptCard({
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {a.conversation_id && (
-            <Link href={`/inbox?c=${a.conversation_id}`} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-black/10 hover:bg-zinc-50">
+            <Link href={`/inbox?c=${a.conversation_id}`} className="flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-black/10 hover:bg-sunk">
               <MessageSquareText className="size-3.5" /> Chat
             </Link>
           )}
           {a.status === "requested" && (
             <>
-              <button onClick={() => setMode(mode === "confirm" ? null : "confirm")} className="flex items-center gap-1 rounded-full bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white">
+              <button onClick={() => setMode(mode === "confirm" ? null : "confirm")} className="flex items-center gap-1 rounded-full bg-on px-3 py-1.5 text-xs font-medium text-onink">
                 <Check className="size-3.5" /> Confirm
               </button>
-              <button onClick={() => setMode(mode === "cancel" ? null : "cancel")} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-zinc-100">
+              <button onClick={() => setMode(mode === "cancel" ? null : "cancel")} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-sunk">
                 Decline
               </button>
             </>
@@ -220,10 +220,10 @@ function ApptCard({
               <button disabled={busy} onClick={() => run({ action: "complete" }, "Marked as attended.")} className="rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white">
                 Attended
               </button>
-              <button disabled={busy} onClick={() => run({ action: "no_show" }, "Marked as no-show.")} className="rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-black/10 hover:bg-zinc-50">
+              <button disabled={busy} onClick={() => run({ action: "no_show" }, "Marked as no-show.")} className="rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-black/10 hover:bg-sunk">
                 No-show
               </button>
-              <button onClick={() => setMode(mode === "cancel" ? null : "cancel")} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-zinc-100">
+              <button onClick={() => setMode(mode === "cancel" ? null : "cancel")} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-sunk">
                 Cancel
               </button>
             </>
@@ -233,7 +233,7 @@ function ApptCard({
 
       {mode === "confirm" && (
         <form
-          className="mt-3 grid gap-2 rounded-2xl bg-zinc-50 p-3 ring-1 ring-black/5 sm:grid-cols-[1fr_120px_1fr]"
+          className="mt-3 grid gap-2 rounded-2xl bg-sunk p-3 ring-1 ring-black/5 sm:grid-cols-[1fr_120px_1fr]"
           onSubmit={(e) => {
             e.preventDefault();
             void run({ action: "confirm", scheduled_at: iso(), office: f.office || undefined, note: f.note || undefined }, "Appointment confirmed.");
@@ -252,10 +252,10 @@ function ApptCard({
           )}
           <input className={cx(field, "sm:col-span-3")} maxLength={500} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="Note for the customer (optional), e.g. Bring your old passport and 2 photos" />
           <div className="flex items-center justify-end gap-2 sm:col-span-3">
-            <button type="button" onClick={() => setMode(null)} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-zinc-100">
+            <button type="button" onClick={() => setMode(null)} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-sunk">
               <X className="inline size-3.5" /> Close
             </button>
-            <button disabled={busy} className="flex items-center gap-1 rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50">
+            <button disabled={busy} className="flex items-center gap-1 rounded-full bg-on px-4 py-1.5 text-xs font-medium text-onink disabled:opacity-50">
               {busy && <Loader2 className="size-3.5 animate-spin" />} Confirm & message customer
             </button>
           </div>
@@ -264,7 +264,7 @@ function ApptCard({
 
       {mode === "cancel" && (
         <form
-          className="mt-3 space-y-2 rounded-2xl bg-zinc-50 p-3 ring-1 ring-black/5"
+          className="mt-3 space-y-2 rounded-2xl bg-sunk p-3 ring-1 ring-black/5"
           onSubmit={(e) => {
             e.preventDefault();
             void run({ action: "cancel", note: f.note || undefined, notify: f.notify }, a.status === "requested" ? "Request declined." : "Appointment cancelled.");
@@ -275,7 +275,7 @@ function ApptCard({
             <input type="checkbox" className="size-4" checked={f.notify} onChange={(e) => setF({ ...f, notify: e.target.checked })} /> Message the customer on WhatsApp
           </label>
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setMode(null)} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-zinc-100">
+            <button type="button" onClick={() => setMode(null)} className="rounded-full px-3 py-1.5 text-xs font-medium text-muted hover:bg-sunk">
               Back
             </button>
             <button disabled={busy} className="flex items-center gap-1 rounded-full bg-red-600 px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50">

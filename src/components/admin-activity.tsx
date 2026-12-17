@@ -78,7 +78,7 @@ export function ActivityLog() {
   return (
     <section className="card overflow-hidden">
       <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <label className="flex w-full max-w-xs items-center gap-2 rounded-full bg-white/70 px-3 py-1.5 ring-1 ring-black/5">
+        <label className="flex w-full max-w-xs items-center gap-2 rounded-full bg-card/70 px-3 py-1.5 ring-1 ring-black/5">
           <Search className="size-3.5 text-muted" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search who, what, target" className="w-full bg-transparent text-xs outline-none" />
         </label>
@@ -93,7 +93,7 @@ export function ActivityLog() {
       ) : (
         <div className="max-h-[calc(100dvh-280px)] overflow-auto">
           <table className="w-full text-[13px]">
-            <thead className="sticky top-0 bg-white/90 text-left text-muted backdrop-blur">
+            <thead className="sticky top-0 bg-card/90 text-left text-muted backdrop-blur">
               <tr>
                 {["When", "Who", "Action", "Target", "Tenant", "Details"].map((h) => (
                   <th key={h} className="px-4 py-2.5 font-medium whitespace-nowrap">

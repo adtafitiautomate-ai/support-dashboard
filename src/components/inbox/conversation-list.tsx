@@ -1,10 +1,10 @@
 "use client";
 
-import { Bot, Flame } from "lucide-react";
+import { Bot, Eye, Flame, Frown } from "lucide-react";
 import { getState, useStore } from "@/lib/store";
 import type { Conversation } from "@/lib/types";
 import { Avatar, cx, relTime, useNow } from "@/components/ui";
-import { formatPhone } from "@/lib/format";
+import { formatPhone, initials } from "@/lib/format";
 import { SlaChip } from "./sla";
 
 export type InboxView = "live" | "mine" | "unassigned" | "all" | "bot" | "resolved";
@@ -72,14 +72,14 @@ export function ConversationList(props: { list: Conversation[]; view: InboxView;
   }
 
   return (
-    <aside className="card flex w-full shrink-0 flex-col overflow-hidden lg:w-[330px]">
-      <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
-        <span className="text-[13px] font-medium text-muted">{VIEWS.find((v) => v.id === props.view)?.label}</span>
-        <span className="text-xs text-muted tabular-nums">{props.list.length}</span>
+    <aside className="card flex w-full shrink-0 flex-col overflow-hidden tab:w-[320px]">
+      <div className="flex items-center justify-between px-5 pt-4 pb-2">
+        <span className="text-[15px] font-medium text-muted">{VIEWS.find((v) => v.id === props.view)?.label}</span>
+        <span className="text-[14px] text-muted tabular-nums">{props.list.length}</span>
       </div>
-      <ul className="flex-1 overflow-y-auto px-2 pb-2">
+      <ul className="flex-1 overflow-y-auto px-2.5 pb-2.5">
         {props.list.length === 0 && (
-          <li className="p-8 text-center text-sm text-muted">{props.view === "unassigned" ? "Queue is clear 🎉" : "Nothing here"}</li>
+          <li className="p-8 text-center text-sm text-muted">{props.view === "unassigned" ? "Queue is clear" : "Nothing here"}</li>
         )}
         {props.list.map((c) => {
           const contact = s.contacts.get(c.contact_id);
@@ -91,56 +91,47 @@ export function ConversationList(props: { list: Conversation[]; view: InboxView;
             <li key={c.id}>
               <button
                 onClick={() => props.onSelect(c.id)}
-                className={cx(
-                  "relative flex w-full gap-3 rounded-2xl px-2.5 py-2.5 text-left transition",
-                  active ? "bg-white shadow-sm" : "hover:bg-white/50",
-                )}
+                aria-current={active ? "true" : undefined}
+                className={cx("tab-label flex w-full gap-3 rounded-[18px] px-3 py-3 text-left", active ? "bg-sunk" : "hover:bg-sunk/60")}
               >
-                {(c.priority === "urgent" || c.priority === "high") && (
-                  <span className={cx("absolute top-3 bottom-3 left-0 w-[3px] rounded-full", c.priority === "urgent" ? "bg-danger" : "bg-warn")} />
-                )}
-                <Avatar name={contact?.name ?? contact?.wa_id ?? "?"} size={40} />
+                <Avatar name={contact?.name ?? contact?.wa_id ?? "?"} size={42} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className={cx("truncate text-[14px]", c.unread_count ? "font-semibold" : "font-medium")}>
-                      {contact?.name ?? (contact ? formatPhone(contact.wa_id) : "…")}
-                    </span>
-                    {c.priority === "urgent" && <Flame className="size-3.5 shrink-0 text-danger" />}
-                    <span className="ml-auto shrink-0 text-[11px] text-muted tabular-nums">{relTime(c.last_message_at, now)}</span>
+                    <span className="truncate text-[15px] font-bold">{contact?.name ?? (contact ? formatPhone(contact.wa_id) : "…")}</span>
+                    {c.priority === "urgent" && <Flame className="size-3.5 shrink-0 text-priority" aria-label="Urgent" />}
+                    <span className="ml-auto shrink-0 text-[12px] text-muted tabular-nums">{relTime(c.last_message_at, now)}</span>
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5">
-                    {c.status === "bot" && <Bot className="size-3.5 shrink-0 text-muted" />}
-                    <span className={cx("truncate text-[13px]", c.unread_count ? "text-ink" : "text-muted")}>
+                    {c.status === "bot" && <Bot className="size-3.5 shrink-0 text-muted" aria-label="With bot" />}
+                    <span className={cx("truncate text-[14px]", c.unread_count ? "font-medium text-ink" : "text-muted")}>
                       {c.subject ?? c.last_message_preview ?? "…"}
                     </span>
                     {c.unread_count > 0 && (
-                      <span className="ml-auto grid size-5 shrink-0 place-items-center rounded-full bg-danger text-[11px] font-semibold text-white">
+                      <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-unread px-1 text-[11px] font-bold text-white">
                         {c.unread_count}
                       </span>
                     )}
                   </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    {mvno && multi && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-                        <span className="size-1.5 rounded-full" style={{ background: mvno.brand_color }} />
-                        {mvno.name}
-                      </span>
+                  <div className="mt-1 flex items-center gap-2 text-[12px] text-muted">
+                    {mvno && multi && <span className="truncate">{mvno.name}</span>}
+                    {c.ticket_no && <span>#{c.ticket_no}</span>}
+                    {(c.priority === "high" || c.priority === "urgent") && (
+                      <span className="font-bold text-priority">{c.priority === "urgent" ? "Urgent" : "High"}</span>
                     )}
-                    {c.ticket_no && <span className="text-[11px] text-muted">#{c.ticket_no}</span>}
-                    {c.sentiment === "negative" && (
-                      <span className="text-[11px]" title="Negative sentiment">
-                        😠
-                      </span>
-                    )}
+                    {c.sentiment === "negative" && <Frown className="size-3.5 shrink-0 text-priority" aria-label="Negative sentiment" />}
                     {c.status === "open" && <SlaChip conversation={c} now={now} compact />}
-                    {c.csat_score && <span className="text-[11px] text-muted">★ {c.csat_score}</span>}
-                    <span className="ml-auto flex items-center gap-1">
+                    {c.csat_score && <span>★ {c.csat_score}</span>}
+                    <span className="ml-auto flex shrink-0 items-center gap-1.5">
                       {watching && (
-                        <span className="text-[10px] text-muted" title={`${watching.join(", ")} viewing`}>
-                          👀 {watching.length}
+                        <span className="flex items-center gap-0.5" title={`${watching.join(", ")} viewing`}>
+                          <Eye className="size-3.5" /> {watching.length}
                         </span>
                       )}
-                      {assignee && <Avatar name={assignee.full_name} size={18} />}
+                      {assignee && (
+                        <span className="rounded-full bg-on px-1.5 text-[11px] leading-[18px] font-bold text-onink" title={`Assigned to ${assignee.full_name}`}>
+                          {initials(assignee.full_name)}
+                        </span>
+                      )}
                     </span>
                   </div>
                 </div>

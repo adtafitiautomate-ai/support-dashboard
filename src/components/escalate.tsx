@@ -72,7 +72,7 @@ export function EscalateDialog({ ticket, onClose, onDone }: { ticket: EscalateTa
           e.preventDefault();
           if (mode === "email" && ready && !busy) void send();
         }}
-        className="max-h-full w-full max-w-md space-y-4 overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl ring-1 ring-black/10"
+        className="max-h-full w-full max-w-md space-y-4 overflow-y-auto rounded-3xl bg-card p-5 shadow-2xl ring-1 ring-black/10"
       >
         <div className="flex items-start gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
@@ -84,20 +84,20 @@ export function EscalateDialog({ ticket, onClose, onDone }: { ticket: EscalateTa
               {mode === "email" ? "Emails the ticket details to the team that needs to act." : "Creates a ticket in vtiger with the details filled in."} The customer is not notified.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-full text-muted hover:bg-zinc-100" aria-label="Close">
+          <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-full text-muted hover:bg-sunk" aria-label="Close">
             <X className="size-4" />
           </button>
         </div>
 
         {vt?.enabled && (
-          <div className="grid grid-cols-2 rounded-2xl bg-zinc-100 p-1 text-[13px] font-medium">
+          <div className="grid grid-cols-2 rounded-2xl bg-sunk p-1 text-[13px] font-medium">
             {(
               [
                 ["email", "Email a team"],
                 ["vtiger", "vtiger ticket"],
               ] as const
             ).map(([m, label]) => (
-              <button key={m} type="button" onClick={() => setMode(m)} className={cx("rounded-xl py-1.5 transition", mode === m ? "bg-white shadow-sm" : "text-muted hover:text-ink")}>
+              <button key={m} type="button" onClick={() => setMode(m)} className={cx("rounded-xl py-1.5 transition", mode === m ? "bg-card shadow-sm" : "text-muted hover:text-ink")}>
                 {label}
               </button>
             ))}
@@ -130,7 +130,7 @@ export function EscalateDialog({ ticket, onClose, onDone }: { ticket: EscalateTa
                     type="button"
                     onClick={() => setPicked(on ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
                     title={c.emails.join(", ")}
-                    className={cx("rounded-full px-3 py-1.5 text-[13px] font-medium ring-1 transition", on ? "bg-zinc-900 text-white ring-zinc-900" : "ring-black/10 hover:bg-zinc-100")}
+                    className={cx("rounded-full px-3 py-1.5 text-[13px] font-medium ring-1 transition", on ? "bg-on text-onink ring-on" : "ring-black/10 hover:bg-sunk")}
                   >
                     {c.name}
                   </button>
@@ -138,7 +138,7 @@ export function EscalateDialog({ ticket, onClose, onDone }: { ticket: EscalateTa
               })}
             </div>
           ) : (
-            <p className="rounded-xl bg-zinc-50 px-3 py-2 text-xs text-muted">
+            <p className="rounded-xl bg-sunk px-3 py-2 text-xs text-muted">
               No escalation contacts set for {mvno?.name}. A tenant admin can add them in Settings → Escalations.
             </p>
           )}
@@ -148,7 +148,7 @@ export function EscalateDialog({ ticket, onClose, onDone }: { ticket: EscalateTa
               value={extra}
               onChange={(e) => setExtra(e.target.value)}
               placeholder="Or type an email address"
-              className="mt-2 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30"
+              className="mt-2 w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30"
             />
           )}
         </div>
@@ -161,7 +161,7 @@ export function EscalateDialog({ ticket, onClose, onDone }: { ticket: EscalateTa
             onChange={(e) => setNote(e.target.value)}
             maxLength={2000}
             placeholder="e.g. Customer was debited UGX 20,000 for a bundle they didn't receive. Please confirm and reverse."
-            className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30"
+            className="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30"
             autoFocus
           />
         </label>
@@ -173,12 +173,12 @@ export function EscalateDialog({ ticket, onClose, onDone }: { ticket: EscalateTa
 
         {error && <p className="text-sm text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm font-medium text-muted hover:bg-zinc-100">
+          <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm font-medium text-muted hover:bg-sunk">
             Cancel
           </button>
           <button
             disabled={!ready || busy}
-            className="flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-700 disabled:opacity-40"
+            className="flex items-center gap-1.5 rounded-full bg-on px-4 py-2 text-sm font-medium text-onink transition hover:bg-on/85 disabled:opacity-40"
           >
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} Send escalation
           </button>
@@ -217,17 +217,17 @@ function VtigerForm({ ticketId, info, onClose, onDone }: { ticketId: string; inf
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ no: string; url: string | null; conversation: Conversation } | null>(null);
-  const sel = "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm outline-none focus:border-black/30";
+  const sel = "w-full rounded-xl border border-line bg-card px-3 py-2 text-sm outline-none focus:border-ink/30";
   const missing = !f.title.trim() ? "Add a title" : !f.organizationId ? "Choose the organization" : !f.assignedTo ? "Choose who it goes to" : f.description.trim().length < 10 ? "Add a description" : null;
 
   if (info.existing) {
     return (
-      <div className="space-y-3 rounded-2xl bg-zinc-50 p-4 text-sm ring-1 ring-black/5">
+      <div className="space-y-3 rounded-2xl bg-sunk p-4 text-sm ring-1 ring-black/5">
         <p>
           This chat is already in vtiger as <b>{info.existing.no}</b>. Add updates there, or as an internal note here.
         </p>
         {info.existing.url && (
-          <a href={info.existing.url} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white">
+          <a href={info.existing.url} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full bg-on px-4 py-2 text-xs font-medium text-onink">
             Open {info.existing.no} in vtiger
           </a>
         )}
@@ -242,7 +242,7 @@ function VtigerForm({ ticketId, info, onClose, onDone }: { ticketId: string; inf
         </p>
         <div className="flex gap-2">
           {created.url && (
-            <a href={created.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white">
+            <a href={created.url} target="_blank" rel="noopener noreferrer" className="rounded-full bg-on px-4 py-2 text-xs font-medium text-onink">
               Open in vtiger
             </a>
           )}
@@ -366,20 +366,20 @@ function VtigerForm({ ticketId, info, onClose, onDone }: { ticketId: string; inf
         {confirming ? (
           <>
             <span className="mr-auto text-sm text-amber-800">This creates a real ticket in vtiger. Continue?</span>
-            <button type="button" onClick={() => setConfirming(false)} className="rounded-full px-3 py-2 text-sm font-medium text-muted hover:bg-zinc-100">
+            <button type="button" onClick={() => setConfirming(false)} className="rounded-full px-3 py-2 text-sm font-medium text-muted hover:bg-sunk">
               Back
             </button>
-            <button type="button" disabled={busy} onClick={create} className="flex items-center gap-1.5 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+            <button type="button" disabled={busy} onClick={create} className="flex items-center gap-1.5 rounded-full bg-on px-4 py-2 text-sm font-medium text-onink disabled:opacity-50">
               {busy && <Loader2 className="size-4 animate-spin" />} Yes, create it
             </button>
           </>
         ) : (
           <>
             {missing && <span className="mr-auto text-xs text-muted">{missing}</span>}
-            <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm font-medium text-muted hover:bg-zinc-100">
+            <button type="button" onClick={onClose} className="rounded-full px-4 py-2 text-sm font-medium text-muted hover:bg-sunk">
               Cancel
             </button>
-            <button type="button" disabled={!!missing} onClick={() => setConfirming(true)} className="rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40">
+            <button type="button" disabled={!!missing} onClick={() => setConfirming(true)} className="rounded-full bg-on px-4 py-2 text-sm font-medium text-onink disabled:opacity-40">
               Create vtiger ticket
             </button>
           </>

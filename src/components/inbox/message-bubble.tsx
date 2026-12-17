@@ -1,17 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Bot, Check, CheckCheck, Clock, FileText, ImageOff, List, MapPin, Megaphone, StickyNote } from "lucide-react";
+import { AlertCircle, Check, CheckCheck, Clock, FileText, ImageOff, List, MapPin, Megaphone, StickyNote } from "lucide-react";
 import type { Message } from "@/lib/types";
 import type { OutboundMessage } from "@/lib/whatsapp/types";
 import { cx } from "@/components/ui";
 
-export function MessageBubble({ m, authorName }: { m: Message; authorName?: string }) {
+export function MessageBubble({ m, authorName, mine }: { m: Message; authorName?: string; mine?: boolean }) {
   if (m.type === "event") {
     return (
       <div className="my-2 flex justify-center">
-        <span className="rounded-full bg-surface/80 px-3 py-1 text-[11px] text-muted shadow-sm ring-1 ring-line">
-          {m.body} · {time(m.created_at)}
+        <span className="rounded-full bg-sunk px-3 py-1 text-[12px] text-muted">
+          {m.body}, {time(m.created_at)}
         </span>
       </div>
     );
@@ -19,42 +19,47 @@ export function MessageBubble({ m, authorName }: { m: Message; authorName?: stri
 
   if (m.is_internal) {
     return (
-      <div className="my-1.5 flex justify-end">
-        <div className="max-w-[72%] rounded-xl border border-amber-400/40 bg-bubble-note px-3 py-2 shadow-sm">
-          <div className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-warn">
-            <StickyNote className="size-3" /> Note · {authorName ?? (m.sender_type === "system" ? "Pax (bot)" : "Agent")}
+      <div className="my-2 flex justify-center">
+        <div className="max-w-[80%] rounded-[18px] bg-note px-4 py-2.5 text-noteink">
+          <div className="mb-0.5 flex items-center gap-1.5 text-[12px] font-bold">
+            <StickyNote className="size-3.5" /> Internal note, customer cannot see this
+            <span className="font-medium opacity-80">· {authorName ?? (m.sender_type === "system" ? "Bot" : "Agent")}</span>
           </div>
-          <div className="text-[13.5px] whitespace-pre-wrap">{m.body}</div>
-          <div className="mt-0.5 text-right text-[10px] text-muted">{time(m.created_at)}</div>
+          <div className="text-[14px] break-words whitespace-pre-wrap">{m.body}</div>
+          <div className="mt-0.5 text-right text-[11px] opacity-75">{time(m.created_at)}</div>
         </div>
       </div>
     );
   }
 
   const inbound = m.direction === "in";
+  const agent = !inbound && m.sender_type !== "bot" && m.sender_type !== "system";
   const out = (m.payload as { out?: OutboundMessage }).out;
   const loc = (m.payload as { location?: { lat: number; lng: number; name?: string; address?: string } }).location;
+  // Meta text inside the solid agent bubble uses the bubble's own ink.
+  const meta = agent ? "text-onink/70" : "text-muted";
+  const link = agent ? "text-onink" : "text-[var(--st-bot-ink)]";
 
   return (
-    <div className={cx("my-1 flex", inbound ? "justify-start" : "justify-end", m.id.startsWith("tmp-") && "opacity-70")}>
+    <div className={cx("my-1.5 flex", inbound ? "justify-start" : "justify-end", m.id.startsWith("tmp-") && "opacity-70")}>
       <div
         className={cx(
-          "max-w-[72%] rounded-xl px-3 py-1.5 shadow-sm",
-          inbound ? "rounded-tl-sm bg-bubble-in" : "rounded-tr-sm bg-bubble-out",
-          m.status === "failed" && "ring-1 ring-danger",
+          "max-w-[75%] rounded-[18px] px-4 py-2.5",
+          inbound ? "border border-line bg-card" : agent ? "bg-on text-onink" : "bg-sunk",
+          m.status === "failed" && "ring-2 ring-danger",
         )}
       >
         {!inbound && (
-          <div className="mb-0.5 flex items-center gap-1 text-[11px] font-medium text-muted">
-            {m.sender_type === "bot" ? (
-              <>
-                <Bot className="size-3" /> Bot
-              </>
+          <div className={cx("mb-0.5 flex items-center gap-1 text-[12px] font-semibold", meta)}>
+            {m.sender_type === "bot" || m.sender_type === "system" ? (
+              <>Bot</>
             ) : m.payload?.campaign ? (
               <>
-                <Megaphone className="size-3" /> Campaign · {(m.payload.campaign as { name?: string }).name}
-                {authorName ? ` · ${authorName}` : ""}
+                <Megaphone className="size-3" /> Campaign, {(m.payload.campaign as { name?: string }).name}
+                {authorName ? `, ${mine ? "you" : authorName}` : ""}
               </>
+            ) : mine ? (
+              "You"
             ) : (
               (authorName ?? "Agent")
             )}
@@ -66,16 +71,14 @@ export function MessageBubble({ m, authorName }: { m: Message; authorName?: stri
             href={`https://www.google.com/maps?q=${loc.lat},${loc.lng}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 py-1 text-[13.5px] hover:underline"
+            className="flex items-center gap-2 py-1 text-[14px] hover:underline"
           >
-            <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
+            <span className="grid size-9 place-items-center rounded-xl bg-sunk text-ink">
               <MapPin className="size-4" />
             </span>
             <span>
-              <span className="block font-medium">{loc.name ?? "Shared location"}</span>
-              <span className="block text-xs text-muted">
-                {loc.address ?? `${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`}
-              </span>
+              <span className="block font-semibold">{loc.name ?? "Shared location"}</span>
+              <span className={cx("block text-[12px]", meta)}>{loc.address ?? `${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)}`}</span>
             </span>
           </a>
         ) : out?.type === "location" ? (
@@ -83,22 +86,22 @@ export function MessageBubble({ m, authorName }: { m: Message; authorName?: stri
             href={`https://www.google.com/maps?q=${out.lat},${out.lng}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 py-1 text-[13.5px] hover:underline"
+            className="flex items-center gap-2 py-1 text-[14px] hover:underline"
           >
-            <span className="grid size-9 place-items-center rounded-lg bg-accent-soft text-accent">
+            <span className={cx("grid size-9 place-items-center rounded-xl", agent ? "bg-onink/15" : "bg-card")}>
               <MapPin className="size-4" />
             </span>
             <span>
-              <span className="block font-medium">{out.name}</span>
-              <span className="block text-xs text-muted">{out.address}</span>
+              <span className="block font-semibold">{out.name}</span>
+              <span className={cx("block text-[12px]", meta)}>{out.address}</span>
             </span>
           </a>
         ) : (
           <>
             <Media m={m} />
             {!(m.payload as { mediaId?: string }).mediaId || !/^\[\w+\]$/.test(m.body ?? "") ? (
-              <div className="text-[13.5px] break-words whitespace-pre-wrap">
-                {(m.type === "button_reply" || m.type === "list_reply") && <span className="mr-1 text-muted">↩︎</span>}
+              <div className="text-[15px] leading-[1.45] break-words whitespace-pre-wrap">
+                {(m.type === "button_reply" || m.type === "list_reply") && <span className={cx("mr-1", meta)}>↩︎</span>}
                 <WhatsAppText text={m.body ?? ""} />
               </div>
             ) : null}
@@ -106,27 +109,27 @@ export function MessageBubble({ m, authorName }: { m: Message; authorName?: stri
         )}
 
         {out?.type === "buttons" && (
-          <div className="mt-1.5 flex flex-col gap-1 border-t border-line/60 pt-1.5">
+          <div className={cx("mt-2 flex flex-col gap-1 border-t pt-2", agent ? "border-onink/20" : "border-line")}>
             {out.buttons.map((b) => (
-              <span key={b.id} className="text-center text-[12.5px] font-medium text-sky-600 dark:text-sky-400">
+              <span key={b.id} className={cx("text-center text-[13px] font-semibold", link)}>
                 {b.title}
               </span>
             ))}
           </div>
         )}
         {out?.type === "list" && (
-          <details className="mt-1.5 border-t border-line/60 pt-1.5">
-            <summary className="flex cursor-pointer list-none items-center justify-center gap-1 text-[12.5px] font-medium text-sky-600 dark:text-sky-400">
+          <details className={cx("mt-2 border-t pt-2", agent ? "border-onink/20" : "border-line")}>
+            <summary className={cx("flex cursor-pointer list-none items-center justify-center gap-1 text-[13px] font-semibold", link)}>
               <List className="size-3.5" /> {out.button}
             </summary>
             <div className="mt-1 space-y-1.5">
               {out.sections.map((s) => (
                 <div key={s.title}>
-                  <div className="text-[10.5px] font-semibold tracking-wide text-muted uppercase">{s.title}</div>
+                  <div className={cx("text-[12px] font-bold", meta)}>{s.title}</div>
                   {s.rows.map((r) => (
-                    <div key={r.id} className="text-xs">
-                      <span className="font-medium">{r.title}</span>
-                      {r.description && <span className="text-muted"> · {r.description}</span>}
+                    <div key={r.id} className="text-[13px]">
+                      <span className="font-semibold">{r.title}</span>
+                      {r.description && <span className={meta}> · {r.description}</span>}
                     </div>
                   ))}
                 </div>
@@ -135,27 +138,27 @@ export function MessageBubble({ m, authorName }: { m: Message; authorName?: stri
           </details>
         )}
         {out?.type === "location_request" && (
-          <div className="mt-1.5 border-t border-line/60 pt-1.5 text-center text-[12.5px] font-medium text-sky-600 dark:text-sky-400">
-            📍 Send location
+          <div className={cx("mt-2 flex items-center justify-center gap-1 border-t pt-2 text-[13px] font-semibold", agent ? "border-onink/20" : "border-line", link)}>
+            <MapPin className="size-3.5" /> Send location
           </div>
         )}
 
-        <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-muted">
+        <div className={cx("mt-1 flex items-center justify-end gap-1 text-[11px]", meta)}>
           {time(m.created_at)}
           {!inbound && <Ticks status={m.status} />}
         </div>
-        {m.status === "failed" && m.error && <div className="mt-0.5 text-[11px] text-danger">{m.error}</div>}
+        {m.status === "failed" && m.error && <div className={cx("mt-0.5 text-[12px] font-semibold", agent ? "text-onink" : "text-danger")}>{m.error}</div>}
       </div>
     </div>
   );
 }
 
 function Ticks({ status }: { status: Message["status"] }) {
-  if (status === "queued") return <Clock className="size-3" />;
-  if (status === "sent") return <Check className="size-3.5" />;
-  if (status === "delivered") return <CheckCheck className="size-3.5" />;
-  if (status === "read") return <CheckCheck className="size-3.5 text-sky-500" />;
-  if (status === "failed") return <AlertCircle className="size-3.5 text-danger" />;
+  if (status === "queued") return <Clock className="size-3" aria-label="Sending" />;
+  if (status === "sent") return <Check className="size-3.5" aria-label="Sent" />;
+  if (status === "delivered") return <CheckCheck className="size-3.5" aria-label="Delivered" />;
+  if (status === "read") return <CheckCheck className="size-3.5 text-sky-500" aria-label="Read" />;
+  if (status === "failed") return <AlertCircle className="size-3.5 text-danger" aria-label="Failed" />;
   return null;
 }
 
