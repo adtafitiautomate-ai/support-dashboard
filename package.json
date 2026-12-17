@@ -16,8 +16,8 @@
     "clsx": "2.1.1",
     "date-fns": "4.4.0",
     "lucide-react": "1.58.0",
-    "next": "16.4.2",
-    "nodemailer": "10.0.14",
+    "next": "16.4.6",
+    "nodemailer": "10.6.7",
     "pdf-lib": "^1.17.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -31,7 +31,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

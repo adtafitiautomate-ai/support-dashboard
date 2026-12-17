@@ -209,22 +209,21 @@ function Media({ m }: { m: Message }) {
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-/** Renders WhatsApp's *bold*, _italic_ and ~strike~ markup. */
+/**
+ * Renders WhatsApp's *bold*, _italic_ and ~strike~ the way WhatsApp does: the markers must sit at word
+ * edges (not touching a letter or digit outside) and hug the text. So USSD codes like *185*5*4# stay as typed.
+ */
+const WA_FORMAT = /(?<![\p{L}\p{N}*_~])([*_~])(?!\s)([^\n]*?[^\s])\1(?![\p{L}\p{N}*_~])/gu;
 function WhatsAppText({ text }: { text: string }) {
-  const parts = text.split(/(\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~)/g);
-  return (
-    <>
-      {parts.map((p, i) =>
-        /^\*.+\*$/.test(p) ? (
-          <strong key={i}>{p.slice(1, -1)}</strong>
-        ) : /^_.+_$/.test(p) ? (
-          <em key={i}>{p.slice(1, -1)}</em>
-        ) : /^~.+~$/.test(p) ? (
-          <s key={i}>{p.slice(1, -1)}</s>
-        ) : (
-          <span key={i}>{p}</span>
-        ),
-      )}
-    </>
-  );
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(WA_FORMAT)) {
+    const at = m.index ?? 0;
+    if (at > last) out.push(text.slice(last, at));
+    const Tag = m[1] === "*" ? "strong" : m[1] === "_" ? "em" : "s";
+    out.push(<Tag key={at}>{m[2]}</Tag>);
+    last = at + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <>{out}</>;
 }
