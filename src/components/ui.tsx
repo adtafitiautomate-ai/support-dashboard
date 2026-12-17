@@ -84,7 +84,7 @@ export function Button({
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="rounded-md bg-sunk px-1.5 py-px font-sans text-[11px] font-medium text-muted">{children}</kbd>;
+  return <kbd className="rounded-md bg-sunk px-1.5 py-px font-sans text-[11px] font-medium whitespace-nowrap text-muted">{children}</kbd>;
 }
 
 // ------------------------------------------------------------------ motion helpers

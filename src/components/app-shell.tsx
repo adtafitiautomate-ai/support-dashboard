@@ -170,8 +170,9 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
       <button onClick={onMenu} className="grid size-10 place-items-center rounded-full bg-card shadow-(--shadow) tab:hidden" aria-label="Open menu">
         <MenuIcon className="size-5" />
       </button>
-      <Link href="/inbox" className="text-[19px] font-bold tracking-[-0.02em] tab:hidden">
-        Tuongee
+      <Link href="/inbox" className="tab:hidden" aria-label="Tuongee home">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="Tuongee" width={640} height={505} className="h-9 w-auto" />
       </Link>
       <div className="ml-auto flex items-center gap-2">
         <LiveChip />
@@ -200,14 +201,10 @@ function Sidebar() {
   };
   return (
     <aside className={cx("card hidden shrink-0 flex-col self-start p-2.5 tab:flex", collapsed ? "w-[72px]" : "w-[72px] mid:w-[220px]")}>
-      <div className="flex h-12 items-center gap-2 px-2.5">
-        <Link href="/inbox" className={cx("text-[20px] font-bold tracking-[-0.02em]", collapsed ? "hidden" : "hidden mid:inline")}>
-          Tuongee
-        </Link>
-        <Link href="/inbox" className={cx("grid size-8 place-items-center rounded-full bg-on text-[15px] font-bold text-onink", !collapsed && "mid:hidden")} aria-label="Tuongee home">
-          T
-        </Link>
-      </div>
+      <Link href="/inbox" className={cx("mb-2 flex items-center px-1.5 pt-1", collapsed ? "justify-center" : "justify-center mid:justify-start")} aria-label="Tuongee home">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.png" alt="Tuongee" width={640} height={505} className={collapsed ? "h-9 w-auto" : "h-9 w-auto mid:h-14"} />
+      </Link>
       <NavList expanded={!collapsed} />
       <button
         onClick={toggle}
@@ -237,7 +234,8 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[60] bg-black/30 tab:hidden" onClick={onClose}>
       <aside className="card m-3 flex max-h-[calc(100dvh-24px)] w-[260px] flex-col overflow-y-auto p-2.5" onClick={(e) => e.stopPropagation()}>
         <div className="flex h-12 items-center px-2.5">
-          <span className="text-[20px] font-bold tracking-[-0.02em]">Tuongee</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="Tuongee" width={640} height={505} className="h-11 w-auto" />
           <button onClick={onClose} className="ml-auto grid size-10 place-items-center rounded-full hover:bg-sunk" aria-label="Close menu">
             <X className="size-5" />
           </button>
